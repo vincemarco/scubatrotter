@@ -12738,7 +12738,7 @@ if(a==='f'){closeMy();open(+b.dataset.i,false);if(!isDesk())setSheet('max')}
 else if(a==='n'){const x=DECN[+b.dataset.i];persoForm({n:x.n,l:x.l,ty:x.ty})}
 else{closeMy();resetF();flags.add('dec');$('#filters [data-f=dec]')?.setAttribute('aria-pressed','true');render();if(!isDesk())setSheet('min');setTimeout(()=>fit(vis()),400)}}}
 
-const VER='30/12/2026 (Croatie : nouvelles sources)';
+const VER='30/12/2026 (Croatie en 15 langues)';
 {const v=$('#ver');v.innerHTML=`Version du ${VER} · ${S.length} sites (${S.filter(s=>s.nopin).length} sites SMPE sans repère : ils partent de la base du club).`;
 if('serviceWorker' in navigator&&navigator.serviceWorker.controller){v.insertAdjacentHTML('beforeend',' <button class="pill" type="button" id="upd" style="height:34px;margin-top:8px">Forcer la mise à jour</button><br>Utilisable sans réseau : fiches, recherche, filtres et plan des zones déjà regardées.');
 $('#upd').addEventListener('click',async()=>{if(!await checkNet()){toast('Pas de réseau : mise à jour impossible');return}toast('Mise à jour…');try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>!k.startsWith('plongee-tuiles')).map(k=>caches.delete(k)))}catch(e){}location.reload()})}}
@@ -14681,7 +14681,7 @@ ongMaj();
 <script>/* Compteur de visites (Cloudflare Web Analytics, sans cookie). Seulement à l'adresse publique, une fois par ouverture : ni essais, ni rechargements, ni appareils de Vincent (ceux qui ont ouvert le lien de contrôle des photos).
 Son second envoi (mesures de vitesse, par sendBeacon) est bloqué : il peut contenir l'adresse d'un morceau de carte, donc la zone regardée. */
 {let cle=()=>{try{return localStorage.getItem('photos-controle')}catch(e){}};
-const jeton={'vincemarco.github.io':'652067e6421146b6a04ebc2ebb4effc7','scubatrotter.com':''}[location.hostname];
+const jeton={'vincemarco.github.io':'652067e6421146b6a04ebc2ebb4effc7','scubatrotter.com':'b6afa0b6f9194531b1dd07c72fa776ba'}[location.hostname];
 if(jeton&&!cle()&&performance.getEntriesByType('navigation')[0]?.type!=='reload'){
 const envoi=navigator.sendBeacon?.bind(navigator);if(envoi)navigator.sendBeacon=(u,d)=>/^https:\/\/cloudflareinsights\.com\//.test(u)||envoi(u,d);
 const s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon=JSON.stringify({token:jeton,spa:false});document.head.append(s)}}</script>
