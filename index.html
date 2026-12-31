@@ -12959,7 +12959,7 @@ function grIdAct(q){const t=norm(q).replace(/[’`]/g,"'").trim();
 if(/\bon a plonge\b|\bvoyages?\b|\bpartir\b/.test(t))return null;
 if(/\b(?:cree\w*|creer|nouve(?:l|au|lle)|lance\w*|forme\w*|monte\w*|fonde\w*) (?:moi )?(?:(?:un|une|mon|ma|notre) )?(?:nouve(?:l|au|lle) )?(?:equipage|groupe)\b/.test(t))return{t:'',f:()=>{grRet=null;jeEqForm()}};
 if(/\b(?:mes|mon|nos|notre) (?:groupes?|equipages?)\b|\b(?:ou sont|voir|montre|ouvre|rejoin\w*) (?:mes |les |un |le )?(?:groupes?|equipages?)\b|^groupes?$/.test(t))return{t:'Voici ta palanquée',f:()=>grOuvre(null)};return null}
-const VER='31/12/2026 (première plongée)';
+const VER='31/12/2026 (photos des sites au bon endroit)';
 {const v=$('#ver');v.innerHTML=`Version du ${VER} · ${S.length} sites (${S.filter(s=>s.nopin).length} sites SMPE sans repère : ils partent de la base du club).`;
 if('serviceWorker' in navigator&&navigator.serviceWorker.controller){v.insertAdjacentHTML('beforeend',' <button class="pill" type="button" id="upd" style="height:34px;margin-top:8px">Forcer la mise à jour</button><br>Utilisable sans réseau : fiches, recherche, filtres et plan des zones déjà regardées.');
 $('#upd').addEventListener('click',async()=>{if(!await checkNet()){toast('Pas de réseau : mise à jour impossible');return}toast('Mise à jour…');try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>!/^plongee-(?:tuiles|packs)/.test(k)).map(k=>caches.delete(k)))}catch(e){}location.reload()})}}
@@ -16243,7 +16243,7 @@ const envoi=navigator.sendBeacon?.bind(navigator);if(envoi)navigator.sendBeacon=
 const s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon=JSON.stringify({token:jeton,spa:false});document.head.append(s)}}</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update().catch(()=>{})})}).catch(()=>{});let d=0;const had=!!navigator.serviceWorker.controller;
 // La page vient presque toujours du réseau : elle est déjà à jour quand la mise à jour finit de s'installer. On compare, et on ne recharge que si elle est vraiment ancienne, jamais sous les yeux : au moment où l'app passe à l'arrière-plan.
-const jour=async()=>{try{const k=(await caches.keys()).filter(x=>/^plongee-v\d/.test(x)).sort((a,b)=>a.slice(9)-b.slice(9)),p=k.length&&await(await caches.open(k[k.length-1])).match("index.html"),t=p?await p.text():"",i=t.indexOf("const VER='31/12/2026 (première plongée)'")}catch(e){return false}};
+const jour=async()=>{try{const k=(await caches.keys()).filter(x=>/^plongee-v\d/.test(x)).sort((a,b)=>a.slice(9)-b.slice(9)),p=k.length&&await(await caches.open(k[k.length-1])).match("index.html"),t=p?await p.text():"",i=t.indexOf("const VER='31/12/2026 (photos des sites au bon endroit)'")}catch(e){return false}};
 navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(d||!had)return;d=1;if(await jour()){d=0;return}const r=()=>{if(document.visibilityState==="hidden"&&!location.hash&&window.majPret&&majPret()&&(!majTouche()||document.querySelector("#myv").hidden))location.reload()};r();document.addEventListener("visibilitychange",r)})})</script>
 </body>
 </html>
