@@ -12677,7 +12677,7 @@ const snBuf=n=>snB[n]||(snB[n]=snLoad(n).then(b=>b?new Promise((o,k)=>{snX.decod
 const snTous=()=>['bouton1','bouton2','bouton3','bouton4','retour','ouverture','suivante','juste','rate','coffre','niveau','dauphin','legende','onglet','site','visser','mousqueton','bouteille','purge'];
 // Un seul son par geste : le plus important demandé pendant le même geste
 function snd(n){if(snMo==='non'||snMo==='jeux'&&(SNP[n]<3||n==='mousqueton'))return;if(!snQ||SNP[n]>SNP[snQ])snQ=n;if(!snT)snT=setTimeout(snPart,0)}
-function snPart(){const n=snQ,t0=performance.now();snQ='';snT=0;if(!snX||document.hidden||snParle()||snSos())return;const f=n==='bouton'?n+(snN=(snN+Math.floor(Math.random()*3))%4+1):n,b=snBuf(f),go=b=>{if(b&&performance.now()-t0<600&&!snParle()&&!snSos())snJoue(n,b)};if(b.then)b.then(go);else go(b)}
+function snPart(){const n=snQ,t0=performance.now();snQ='';snT=0;const tu=()=>snSos()||snParle()&&!(PL&&!PL.fi);/* dans la descente, les sons passent sous la voix */if(!snX||document.hidden||tu())return;const f=n==='bouton'?n+(snN=(snN+Math.floor(Math.random()*3))%4+1):n,b=snBuf(f),go=b=>{if(b&&performance.now()-t0<600&&!tu())snJoue(n,b)};if(b.then)b.then(go);else go(b)}
 function snJoue(n,b){if(!snLit())return;const p=SNP[n],t=snX.currentTime;if(snC&&t<snC.f){if(p<2&&snC.p>=2.3||p<3&&snC.p>=2.5)return;if(!(p>=5&&snC.p<5))snFond(.08)}
 const s=snX.createBufferSource(),g=snX.createGain();s.buffer=b;s.connect(g);g.connect(snG);s.start();snC={s,g,p,n,f:t+b.duration}}
 function snFond(d){if(!snC)return;const{s,g,f}=snC,t=snX.currentTime;snC=null;if(t>=f)return;g.gain.setValueAtTime(1,t);g.gain.linearRampToValueAtTime(0,t+d);try{s.stop(t+d+.02)}catch(e){}}
@@ -12690,7 +12690,7 @@ let snCh='';const SNAV={mer:.8,carriere:.84,base:.78,jouer:.8,epave:.78,grotte:.
 // snCh='mer' : lieu imposé (visite guidée) ; '' : retour au lieu de l'onglet
 const snLieu=()=>{if(snCh)return snCh;const d=$('#detv');if(d&&!d.hidden&&cur!=null&&S[cur]){const t=S[cur].ty;if(t==='epave'||t==='grotte')return t}const o=$('#ong [aria-current]')?.dataset.ong;return o==='moi'?'base':o==='jeu'?'jouer':'carriere'};
 function snAmb(){if(snAm==='non'||!snX)return snAmbOff();if(!snI)snI=setInterval(snAmbT,300);snAmbT()}
-function snAmbT(){if(document.hidden||!snX)return;if(snX.state==='running'){snHn=snX.currentTime===snH?snHn+1:0;snH=snX.currentTime}if(performance.now()-snVu>3e5)return snAmbOff();const m=snParle()||snSos();snM.gain.setTargetAtTime(m?0:1,snX.currentTime,snSos()?.05:m?.18:.8);const n=snLieu();if(!m&&(!snF||snF.n!==n))snAmbVa(n)}
+function snAmbT(){if(document.hidden||!snX)return;if(snX.state==='running'){snHn=snX.currentTime===snH?snHn+1:0;snH=snX.currentTime}if(performance.now()-snVu>3e5)return snAmbOff();const v=snParle(),m=snSos()||v&&!(PL&&!PL.fi);snM.gain.setTargetAtTime(m?0:v?.75:1,snX.currentTime,snSos()?.05:v?.18:.8);const n=snLieu();if(!m&&(!snF||snF.n!==n))snAmbVa(n)}
 async function snAmbVa(n){const me={n},b0=snF;snF=me;const b=await snBuf('amb-'+n);if(snF!==me)return;if(b0)snAmbFin(b0);if(!b){me.ko=1;return}
 const s=snX.createBufferSource(),g=snX.createGain(),d=b.getChannelData(0),t=snX.currentTime;let i=0,j=d.length-1;while(i<j&&Math.abs(d[i])<2e-4)i++;while(j>i&&Math.abs(d[j])<2e-4)j--;s.buffer=b;s.loop=true;s.loopStart=i/b.sampleRate;s.loopEnd=j/b.sampleRate;g.gain.setValueAtTime(0,t);g.gain.setTargetAtTime(SNAV[n],t,.7);s.connect(g);g.connect(snM);s.start(0,s.loopStart);me.s=s;me.g=g}
 function snAmbFin(f){if(!f.s)return;const t=snX.currentTime;f.g.gain.cancelScheduledValues(t);f.g.gain.setTargetAtTime(0,t,.6);try{f.s.stop(t+4)}catch(e){}setTimeout(()=>{if(!snF||snF.n!==f.n)delete snB['amb-'+f.n]},4500)}
@@ -12909,7 +12909,7 @@ function grIdAct(q){const t=norm(q).replace(/[’`]/g,"'").trim();
 if(/\bon a plonge\b|\bvoyages?\b|\bpartir\b/.test(t))return null;
 if(/\b(?:cree\w*|creer|nouve(?:l|au|lle)|lance\w*|forme\w*|monte\w*|fonde\w*) (?:moi )?(?:(?:un|une|mon|ma|notre) )?(?:nouve(?:l|au|lle) )?(?:equipage|groupe)\b/.test(t))return{t:'',f:()=>{grRet=null;jeEqForm()}};
 if(/\b(?:mes|mon|nos|notre) (?:groupes?|equipages?)\b|\b(?:ou sont|voir|montre|ouvre|rejoin\w*) (?:mes |les |un |le )?(?:groupes?|equipages?)\b|^groupes?$/.test(t))return{t:'Voici ta palanquée',f:()=>grOuvre(null)};return null}
-const VER='31/12/2026 (boutons sur une ligne)';
+const VER='31/12/2026 (descente : la mer et la respiration continuent sous la voix)';
 {const v=$('#ver');v.innerHTML=`Version du ${VER} · ${S.length} sites (${S.filter(s=>s.nopin).length} sites SMPE sans repère : ils partent de la base du club).`;
 if('serviceWorker' in navigator&&navigator.serviceWorker.controller){v.insertAdjacentHTML('beforeend',' <button class="pill" type="button" id="upd" style="height:34px;margin-top:8px">Forcer la mise à jour</button><br>Utilisable sans réseau : fiches, recherche, filtres et plan des zones déjà regardées.');
 $('#upd').addEventListener('click',async()=>{if(!await checkNet()){toast('Pas de réseau : mise à jour impossible');return}toast('Mise à jour…');try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>!/^plongee-(?:tuiles|packs)/.test(k)).map(k=>caches.delete(k)))}catch(e){}location.reload()})}}
