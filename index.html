@@ -12949,7 +12949,7 @@ function grIdAct(q){const t=norm(q).replace(/[’`]/g,"'").trim();
 if(/\bon a plonge\b|\bvoyages?\b|\bpartir\b/.test(t))return null;
 if(/\b(?:cree\w*|creer|nouve(?:l|au|lle)|lance\w*|forme\w*|monte\w*|fonde\w*) (?:moi )?(?:(?:un|une|mon|ma|notre) )?(?:nouve(?:l|au|lle) )?(?:equipage|groupe)\b/.test(t))return{t:'',f:()=>{grRet=null;jeEqForm()}};
 if(/\b(?:mes|mon|nos|notre) (?:groupes?|equipages?)\b|\b(?:ou sont|voir|montre|ouvre|rejoin\w*) (?:mes |les |un |le )?(?:groupes?|equipages?)\b|^groupes?$/.test(t))return{t:'Voici ta palanquée',f:()=>grOuvre(null)};return null}
-const VER='31/12/2026 (cinématiques, musiques, Tutos)';
+const VER='31/12/2026 (cinématique de la carte)';
 {const v=$('#ver');v.innerHTML=`Version du ${VER} · ${S.length} sites (${S.filter(s=>s.nopin).length} sites SMPE sans repère : ils partent de la base du club).`;
 if('serviceWorker' in navigator&&navigator.serviceWorker.controller){v.insertAdjacentHTML('beforeend',' <button class="pill" type="button" id="upd" style="height:34px;margin-top:8px">Forcer la mise à jour</button><br>Utilisable sans réseau : fiches, recherche, filtres et plan des zones déjà regardées.');
 $('#upd').addEventListener('click',async()=>{if(!await checkNet()){toast('Pas de réseau : mise à jour impossible');return}toast('Mise à jour…');try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>!/^plongee-(?:tuiles|packs)/.test(k)).map(k=>caches.delete(k)))}catch(e){}location.reload()})}}
@@ -13034,7 +13034,7 @@ exV.set({c:d.c,r:d.r,f:d.F,n:nw},anim);if(!garde){EX.vu=d.F.map(s=>s.n);exSave()
 function exVue(d){const p={paddingTopLeft:[isDesk()?424:14,62],paddingBottomRight:[14,isDesk()?20:sheetH()+8],animate:false};if(d.c)map.fitBounds(L.latLng(d.c.la,d.c.lo).toBounds(d.r*2000),p);else if(d.F.length)map.fitBounds(L.latLngBounds(d.F.map(s=>[s.la,s.lo])).pad(.15),{...p,maxZoom:9})}
 // Quitte la carte d'exploration et rend la carte normale. Appelé par tous les autres écrans.
 function exOff(fin){EX.b=0;EX.ret=false;EX.es=null;EX.am=null;if(fin)EX.susp=0;if(!EX.on)return;if(!fin)EX.susp=EX.fi;EX.on=false;EX.fi=0;EX.sel=null;exHist();document.body.classList.remove('expl');map.removeLayer(exV);map.removeLayer(exG);exV=exG=null;map.addLayer(pinL);drawZone();exStrip()}
-function exOpen(o={}){exBarOff();EX.es=null;EX.am=null;const neuf=!EX.on;if(neuf){showPane();EX.susp=0;EX.b=o.b===1||o.b===2?o.b:0;$('#myv').onclick=null;if(!isDesk())setSheet('mid')}const d=exDon(),idl=d.c?exIdees(d):[],top=neuf?0:$('#myv').scrollTop;
+function exOpen(o={}){const pre=!EX.on&&!VI;if(pre&&ls(EXK,''))cnMarque('carte');exBarOff();EX.es=null;EX.am=null;const neuf=!EX.on;if(neuf){showPane();EX.susp=0;EX.b=o.b===1||o.b===2?o.b:0;$('#myv').onclick=null;if(!isDesk())setSheet('mid')}const d=exDon(),idl=d.c?exIdees(d):[],top=neuf?0:$('#myv').scrollTop;
 if(neuf||o.vue)exVue(d);const nw=exCarte(d,idl,neuf||o.ret),n=d.f.length,loin=d.F.length-n,nr=LOG.filter(x=>x.u).length;
 $('#myv').innerHTML=`<div class="dtop"><button class="back" type="button" ${EX.b===2?'data-gr="hub"':EX.b?'data-rd="fin"':'data-ex="close"'}>${IC.back}${EX.b===2?'Ma palanquée':EX.b?'Ma base':'Liste'}</button></div><h2>Ma carte d'exploration</h2>
 ${d.c&&n?`<p class="exn"><b>${n}</b><span>${n>1?'sites découverts':'site découvert'}<br>à moins de ${d.r} km ${esc(d.c.t)}</span></p>`:d.F.length?`<p class="exn"><b>${d.F.length}</b><span>${d.F.length>1?'sites découverts':'site découvert'}</span></p>`:''}
@@ -13048,7 +13048,7 @@ ${amBloc()}
 <h3 class="exh">Mes défis</h3><p>À ton rythme, sans date limite. Ni la profondeur ni le nombre de plongées ne comptent.</p>${exDefis(d)}
 ${nr?`<p class="fine">${pl(nr,'plongée')} de ton carnet ${nr>1?'ne sont pas reliées':'n\'est pas reliée'} à un site : ${nr>1?'elles n\'éclairent':'elle n\'éclaire'} pas encore la carte.</p><div class="act"><button type="button" data-lg="book">Relier dans mon carnet</button></div>`:''}
 <div class="act"><button type="button" data-jr="new">Noter une plongée</button></div><p class="fine">Les idées sont calculées sur cet appareil à partir des fiches. Distances à vol d'oiseau. Vérifie l'accès et les conditions avant de partir, et plonge dans les limites de ton brevet.</p>`;
-$('#myv').scrollTop=o.id?$('#exId')?.offsetTop-20||0:top;exHist()}
+$('#myv').scrollTop=o.id?$('#exId')?.offsetTop-20||0:top;exHist();if(pre&&!cnVu('carte'))cnPremier('carte')}
 $('#myv').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(!b)return;const a=b.dataset.ex,s=S[+b.dataset.i];
 if(a==='close')closeMy();else if(a==='go')exGo(s);
 else if(a==='todo'){if(MY.todo[s.n])delete MY.todo[s.n];else MY.todo[s.n]=1;saveMy();refreshPin(s);render();const o=isTodo(s);b.setAttribute('aria-pressed',o);b.textContent=o?'★':'☆';toast(o?'Ajouté à « À faire »':'Retiré de « À faire »')}
@@ -13314,6 +13314,7 @@ function viEcran(e){const tel=!isDesk();$('#myv').style.paddingBottom='';
 if(e==='carnet'){if($('#myv').hidden||!$('#myv .jrtop')){if($('#myv').hidden)openMy();drawLog()}if(tel)setSheet('max');return}
 if(e==='base'){VI.mv=1;if($('#myv').hidden||!$('#acH')){if(!$('#myv').hidden)closeMy();openMy()}$('#myv').scrollTop=0;return}
 if(e==='mes'){VI.mv=1;if($('#myv').hidden||!$('#myv .ald')){openMy();MYR=true;drawMy()}else if(tel)setSheet('max');return}
+if(e==='explo'){if(!EX.on||EX.fi||EX.es||EX.am){if(EX.on)closeMy();exOpen()}if(tel)setSheet('max');return}
 if(!$('#myv').hidden)closeMy();
 if(e==='site'){const p=viPres(),n=p?p.i:S.findIndex(s=>s.n===VISITE);VI.mv=1;if(cur==null)open(n<0?0:n,false);$('#detv').scrollTop=0;if(tel)setSheet('max');return}
 if(cur!=null)close();if(VI.mv){VI.mv=0;map.stop();map.setView(VI.c,VI.z,{animate:false})}
@@ -13331,7 +13332,7 @@ C.style.left=x/z+'px';C.style.top=y/z+'px'}
 const viPres=()=>{if(!HM)return;const l=bvTrois(HM);return(l.find(x=>x.s.ty!=='fosse')||l[0])?.s};
 function viVa(i,s){if(!VI)return;if(i<0)return;if(i>=VIL.length)return viFin();VI.i=i;const p=VIL[i];
 try{viEcran(p.e);const l=viCibles(p),o=l[0]?.closest('.pane');if(!l.length&&!(p.e==='carte'&&!i))return viVa(i+s,s);
-if(o){const a=o.getBoundingClientRect(),b=l[0].getBoundingClientRect(),z=a.height/o.offsetHeight||1;if(p.e==='mes'||p.e==='carnet'||p.e==='site'&&(innerHeight<900||/max|grand/.test(MOD.txt)))o.scrollTop+=(b.top-a.top)/z-16}}catch(e){return viVa(i+s,s)}
+if(o){const a=o.getBoundingClientRect(),b=l[0].getBoundingClientRect(),z=a.height/o.offsetHeight||1;if(p.e==='mes'||p.e==='carnet'||p.e==='explo'||p.h&&b.bottom>innerHeight-130||p.e==='site'&&(innerHeight<900||/max|grand/.test(MOD.txt)))o.scrollTop+=(b.top-a.top)/z-16}}catch(e){return viVa(i+s,s)}
 const der=i===VIL.length-1;$('#viC').innerHTML=`<div class="vih"><span class="vig" aria-hidden="true">${pfAv(PF.av,44)}</span><span class="vib" role="img" aria-label="Étape ${i+1} sur ${VIL.length}">${VIL.map((x,k)=>`<i${k<=i?' class="on"':''}></i>`).join('')}</span>${der?'':'<button type="button" class="vip" data-vi="fin">Passer</button>'}</div><h2 id="viH" tabindex="-1">${viTy(p.t)}</h2><p id="viP">${viTy(p.d)}</p><div class="vin">${i?'<button type="button" class="vir" data-vi="ret">Retour</button>':''}<button type="button" class="vis" data-vi="${der&&!VIL.reste&&viPres()?'pres':'sui'}">${der?VIL.reste?'J\'ai compris':viPres()?'Voir un site proche':'C\'est parti':'Suivant'}</button></div>`;
 $('#viC').scrollTop=0;viPose();$('#viH').focus({preventScroll:true})}
 const viPlein=()=>!$('#myv').hidden&&[...$('#myv').querySelectorAll('input[type=text],input[type=number],input:not([type]),textarea')].some(e=>e.checkVisibility()&&e.id!=='idQ'&&e.value.trim()&&e.value!==e.defaultValue)&&(toast('Termine ou ferme d\'abord ton formulaire'),true);
@@ -13468,7 +13469,7 @@ cnFermoir=()=>`<defs><linearGradient id="cnC3" x1="0" y1="0" x2="1" y2="1"><stop
 // ---------- Le lecteur. Une scène = un décor préparé (pret), des plans (dess) et des textes. Phases : loin, touche, ouvre, face, fin, part
 // Passable à tout moment, jouée une seule fois, jamais par-dessus une autre fenêtre ; animations réduites : une image fixe par plan, en fondu
 // ---------- Musique des cinématiques : suit le réglage « Ambiance » et le volume, baisse sous la voix, se tait si l'écran SOS s'ouvre
-let muA=null,muN=0,muI=0;const MUB={'carnet-1':12,'desc-2':8,'desc-4':7.2},MUG=.43;/* boucles : durée utile, entourée de 0,15 s de marge */
+let muA=null,muN=0,muI=0;const MUB={'carnet-1':12,'carte-1':12,'desc-2':8,'desc-4':7.2},MUG=.43;/* boucles : durée utile, entourée de 0,15 s de marge */
 const muPret=l=>{if(snAm!=='non')(l||[]).forEach(n=>snLoad('mus-'+n))};
 function muJoue(n,f=.35){if(snAm==='non'||!snLit())return;const id=++muN,t0=performance.now(),go=b=>{if(!b||id!==muN||document.hidden)return;const t=snX.currentTime,re=(performance.now()-t0)/1000,s=snX.createBufferSource(),g=snX.createGain(),v=snX.createGain();s.buffer=b;s.connect(g);g.connect(v);v.connect(snG);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(MUG,t+Math.max(.01,Math.min(f,1.5)));v.gain.value=muV();
 if(MUB[n]){s.loop=true;s.loopStart=.15;s.loopEnd=.15+MUB[n];s.start(0,.15)}else if(re<b.duration)s.start(0,re>.12?re:0);const a=muA;muA={s,g,v,n};if(a)muBas(a,f);if(!muI)muI=setInterval(()=>{if(muA)muA.v.gain.setTargetAtTime(muV(),snX.currentTime,.25)},200)},b=snBuf('mus-'+n);b.then?b.then(go):go(b)}
@@ -13481,7 +13482,7 @@ let CN=null;const CNK='cinematiques-v1',cnVu=k=>!!ecLit(CNK,{})[k],cnMarque=k=>{
 const CNS={carnet:{mu:['carnet-1','carnet-2'],n:'Ton carnet de plongée',am:'epave',tx:['Au fond d\'une épave, un vieux grimoire t\'attend.','Touche-le pour l\'ouvrir.','C\'est ton carnet de plongée.','Chaque plongée que tu notes y reste : le lieu, la date, tes rencontres.','On te montre comment t\'en servir, pas à pas ?'],ou:'Ouvrir le grimoire',va:'Oui, montre-moi',sans:'Non merci',fin:v=>{if(v)viDebut(VICA)}}};
 function cnOuvre(k,revoir){if(CN||PL||VI||!CNS[k])return;const red=matchMedia('(prefers-reduced-motion:reduce)').matches,m=CN={k,s:CNS[k],p:'loin',t:0,T:0,q:0,red,vo:ls('cin-voix','')==='1',dit:0,b:[],et:[],re:revoir,mv:red?0:1};cnMarque(k);
 document.body.insertAdjacentHTML('beforeend',`<dialog id="cnD" aria-label="${m.s.n}"><div class="cnh"><button type="button" class="cnx" data-cn="voix" aria-pressed="${m.vo}">${ONS(JEVI)}<span>Avec la voix</span></button><button type="button" class="cnx" data-cn="passe">Passer</button></div><div class="cnc"><canvas aria-hidden="true"></canvas></div><div class="cnb"><p id="cnT" role="status"></p><div class="cnq"></div></div></dialog>`);
-const d=m.d=$('#cnD');m.cv=d.querySelector('canvas');d.addEventListener('click',e=>{const a=e.target.closest('[data-cn]')?.dataset.cn;if(a==='passe')cnFin(0);else if(a==='ouvre'||!a&&m.p==='touche'&&e.target===m.cv)cnVa('ouvre');else if(a==='va')cnVa('part');else if(a==='sans')cnFin(0);else if(a==='voix'){m.vo=!m.vo;ss('cin-voix',m.vo?'1':'');e.target.closest('button').setAttribute('aria-pressed',m.vo);if(m.vo)cnDis();else{m.dit++;m.par=0;vxTaire()}}});
+const d=m.d=$('#cnD');m.cv=d.querySelector('canvas');d.addEventListener('click',e=>{const a=e.target.closest('[data-cn]')?.dataset.cn;if(a==='passe')cnFin(0);else if(a==='ouvre'||!a&&!m.s.va&&m.p==='touche'&&e.target===m.cv)cnVa('ouvre');else if(a==='va')cnVa('part');else if(a==='sans')cnFin(0);else if(a==='voix'){m.vo=!m.vo;ss('cin-voix',m.vo?'1':'');e.target.closest('button').setAttribute('aria-pressed',m.vo);if(m.vo)cnDis();else{m.dit++;m.par=0;vxTaire()}}});
 d.addEventListener('cancel',e=>{e.preventDefault();cnFin(0)});d.showModal();d.querySelector('[data-cn=passe]').focus({preventScroll:true});
 if(snMo!=='non')['cin-fermoir','cin-livre','cin-lueur'].forEach(snLoad);cnAmb();muPret(m.s.mu);
 (m.s.pret||cnPret)().then(()=>{if(CN===m){m.ok=1;if(m.s.mu)muJoue(m.s.mu[0]);cnTexte(0);m.q=requestAnimationFrame(cnPas)}}).catch(()=>{if(CN===m)cnFin(m.s.fin&&!m.re?0:0)})}
@@ -13490,7 +13491,7 @@ const cnAmb=()=>{if(snMo==='non'&&snAm==='non')return;snLit();if(snAm!=='non'){s
 function cnSon(n,g=1){if(snMo==='non'||!snLit())return;const b=snBuf(n),f=b=>{if(!b||!CN)return;const s=snX.createBufferSource(),a=snX.createGain();s.buffer=b;a.gain.value=g;s.connect(a);a.connect(snG);s.start();CN.sons=[...(CN.sons||[]),a]};b.then?b.then(f):f(b)}
 function cnDis(){const m=CN;if(!m||!m.vo)return;const n=++m.dit,ok=()=>{if(CN===m&&m.dit===n)m.par=0};m.par=1;setTimeout(()=>{if(CN===m&&m.dit===n&&!m.fi)jeDis([m.d.querySelector('#cnT')],ok)},80);setTimeout(ok,9000)}
 function cnTexte(i,b=''){const m=CN,z=m.d.querySelector('#cnT');z.textContent=viTy(m.s.tx[i]);z.classList.remove('va');void z.offsetWidth;z.classList.add('va');m.d.querySelector('.cnq').innerHTML=b;cnDis()}
-function cnVa(p){const m=CN;if(m&&m.s.av){if(p==='part')cnFin(1);return}if(!m||m.p===p||p==='ouvre'&&m.p!=='touche'||p==='part'&&m.p!=='fin')return;m.p=p;m.t=0;m.p2=p;m.fo=m.red?0:1;
+function cnVa(p){const m=CN;if(m&&m.s.av){if(p==='part')cnFin(1);else m.s.va?.(p);return}if(!m||m.p===p||p==='ouvre'&&m.p!=='touche'||p==='part'&&m.p!=='fin')return;m.p=p;m.t=0;m.p2=p;m.fo=m.red?0:1;
 if(p==='touche'){cnTexte(1,`<button type="button" class="cng" data-cn="ouvre">${m.s.ou}</button>`);m.d.querySelector('.cng').focus({preventScroll:true})}
 else if(p==='ouvre'){m.to=m.T;m.d.querySelector('.cnq').innerHTML='';m.d.querySelector('#cnT').textContent='';m.dit++;m.par=0;vxTaire();m.d.querySelector('[data-cn=passe]').focus({preventScroll:true});cnSon('cin-fermoir',.9);muJoue('carnet-2')}
 else if(p==='face')cnTexte(3);
@@ -13513,7 +13514,7 @@ const inv=(x,y)=>[(x-ax)/s,(y-ay)/s];
 let bd=await im('bd',[300,-100,1200,1300],cnBras(D,[650,700],inv(900,1262),inv(862,905),0),px*.86),bg=await im('bg',[-300,-100,700,1100],cnBras(D,[205,690],[-90,600],inv(98,830),1),px*.86);
 I.co=cnEclaire(co,...lo,op);I.te=cnEclaire(te,...lo,op);I.bd=cnEclaire(bd,...lo,op);I.bg=cnEclaire(bg,...lo,op);
 I.ma=cnEclaire(await im('ma',[-160,-160,260,900],cnBras(D,[0,900],[10,600],[0,60],0),px*1.6),-60,-60,{r:800,bord:[4,7],nuit:[[0,'#b5cdd6'],[1,'#31505f']],jour:[[0,'#ffe9bd'],[.4,'#c98a5c'],[1,'#23303f']]});
-I.av=cnEclaire(av,430,1150,{r:1150,bord:[0,-9],nuit:[[0,'#345'],[1,'#123']],jour:[[0,'#fff0c4'],[.45,'#f3bd80'],[.72,'#8b7f92'],[1,'#33506a']]});
+I.ve=await cnVerre((b,x,i)=>im('ve'+i,b,x),fs,m.f);I.av=cnEclaire(av,430,1150,{r:1150,bord:[0,-9],nuit:[[0,'#345'],[1,'#123']],jour:[[0,'#fff0c4'],[.45,'#f3bd80'],[.72,'#8b7f92'],[1,'#33506a']]});
 for(const n of['tor','hip','eto','poi']){let o=n==='poi'?await rcImg('cnc-poi',[-100,-80,190,160],cnPl(a2poi(0,0,1,'#ff9a3d'),3),1.3*px):await rcImg('cnc-'+n,rcBo,cnPl(rcCt(n,220),5),2.7*px);const c=n==='poi'?[0,0]:[50,50],h=o.h;o=I[n]=cnEclaire(o,c[0],c[1]+h*.7,{r:h*1.5,bord:[0,h*-.03],nuit:[[0,'#89a'],[1,'#234']],jour:[[0,'#fff6d0'],[.45,'#ffd89a'],[.8,'#9a93a8'],[1,'#4a6a80']]});o.c=c;const t=cnToile(o.v.width,o.v.height),g=t.getContext('2d');g.drawImage(o.v,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#ffe9a8';g.fillRect(0,0,t.width,t.height);o.or=t}
 // Lueurs, faisceaux et vignette : trois images réutilisées partout
 const lu=c=>{const v=cnToile(128,128),g=v.getContext('2d'),q=g.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,`rgba(${c},1)`);q.addColorStop(.4,`rgba(${c},.42)`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(0,0,128,128);return v};I.lo=lu('255,200,100');I.lb=lu('110,220,255');I.lc=lu('255,240,190');I.ln=lu('2,8,16');
@@ -13581,15 +13582,22 @@ if(!D.re)cnBulles(m,ax+430*s+230,ay+430*s,.95);
 const by=Math.sin(T*1.5)*5*mv,su=mv?Math.sin(cnS(.4,1.7,t)*Math.PI):0,ma=(1-cnS(0,.9,t))*mv,X=ax-dz*260,Y=ay+by+dz*420;cnD1(g,I.bg,L,X,Y+ma*60,s);cnD1(g,I.bd,L,X-ma*150,Y+ma*70,s);cnD1(g,I.co,L,X,Y,s);g.save();g.translate(X+430*s,Y+500*s);g.rotate(-.05*su+(Math.sin(T*.7)*.018+.03*cnS(3.4,5,t))*mv);const sa=mv?Math.abs(Math.sin(cnS(.5,1.5,t)*Math.PI*2))*(1-cnS(1.2,1.6,t)):0;cnD1(g,I.te,L,-430*s,-500*s-sa*16,s);g.restore();cnLu(g,I.lo,420,700,520,.13*L)}
 function cnBete(m,[n,z,t0,A,B,r,f],i,t){const{g,I,mv,T}=m,u=cnS(t0,t0+2,t);if(u<=0)return;const o=I[n],v=1-u,X=v*v*A[0]+2*u*v*(A[0]*.3+B[0]*.7)+u*u*B[0]+Math.sin(T*.8+i*2)*14*u*mv,Y=v*v*A[1]+2*u*v*(A[1]-260)+u*u*B[1]+Math.cos(T*1.1+i*1.7)*12*u*mv,q=z*(.25+.75*u);cnLu(g,I.lo,X,Y,(n==='poi'?z*1.7:z)*100,.4+.4*v);g.save();g.translate(X,Y);g.rotate(r+v*1.4*f+Math.sin(T*1.6+i)*.07*mv);g.scale(q*f,q*(1+.03*Math.sin(T*5+i)*mv));g.translate(-o.c[0],-o.c[1]);g.drawImage(o.v,o.x,o.y,o.w,o.h);if(v>0){g.globalAlpha=v;g.drawImage(o.or,o.x,o.y,o.w,o.h)}g.restore()}
 // Plan 4, contrechamp : le visage éclairé par les pages
+// Le verre du masque, tel qu'il se voit (sans la monture, ni le totem devant) : le même dessin avec un verre noir puis blanc, la différence donne sa forme exacte
+const cnVerre=async(im,s,f)=>{const re=/(<rect x="240" y="200" width="380" height="180" fill=")url\(#a2g\d+\)"/;if(!f[3]||!re.test(s))return null;const b=[f[0]-190*f[2],f[1]-84*f[2],380*f[2],250*f[2]],n=await im(b,s.replace(re,'$1#000"'),0),c=await im(b,s.replace(re,'$1#fff"'),1),v=cnToile(c.v.width,c.v.height),g=v.getContext('2d'),A=n.v.getContext('2d').getImageData(0,0,v.width,v.height),B=c.v.getContext('2d').getImageData(0,0,v.width,v.height);
+for(let i=0;i<A.data.length;i+=4){A.data[i+3]=Math.min(255,Math.max(0,B.data[i]-A.data[i])*2);A.data[i]=A.data[i+1]=A.data[i+2]=255}g.putImageData(A,0,0);return{v,x:c.x,y:c.y,w:c.w,h:c.h,f,t:cnToile(v.width,v.height)}},
+// d(g) dessine le reflet dans le repère du visage (430, 289 : entre les deux verres)
+cnReflet=(g,o,X,Y,z,al,d,mo='lighter')=>{if(!o)return;const q=o.t.getContext('2d'),k=o.v.width/o.w,[fx,fy,fk]=o.f,a=g.globalAlpha,c=g.globalCompositeOperation;q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.globalAlpha=1;q.clearRect(0,0,o.t.width,o.t.height);q.setTransform(k*fk,0,0,k*fk,(fx-430*fk-o.x)*k,(fy-290*fk-o.y)*k);d(q);q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;q.globalCompositeOperation='destination-in';q.drawImage(o.v,0,0);g.globalAlpha=al;g.globalCompositeOperation=mo;g.drawImage(o.t,X+o.x*z,Y+o.y*z,o.w*z,o.h*z);g.globalAlpha=a;g.globalCompositeOperation=c},
+// Une lueur au bas de chaque verre
+cnLueur=(g,o,X,Y,z,l,al)=>cnReflet(g,o,X,Y,z,1,q=>{for(const e of[334,526]){q.save();q.translate(e,334);q.scale(1,.5);cnLu(q,l,0,0,96,al);q.restore()}});
 function cnFace(m,t){const{g,I,mv,T,cam}=m,[fx,fy,fk,ma]=m.f,z=1.36,u=t/5.5,X=500-fx*z,Y=640-fy*z+Math.sin(T*1.5)*7*mv,fl=1+.08*Math.sin(T*3.1)*mv;cam(500+14*u,690-14*u,1.06+.09*plSm(u));
 cnD1(g,I.cb,1,Math.sin(T*.4)*8*mv,-60);cnLu(g,I.lb,560,200,620,.4);cnLu(g,I.lo,500,1360,900,.5*fl);cnPous(m,30,I.lb,.4);
 g.save();g.translate(500,900);g.rotate(Math.sin(T*.8)*.02*mv);g.translate(-500,-900);cnD1(g,I.av,1,X,Y,z);
 // Le livre se reflète dans le masque
-if(ma)for(const e of[334,526]){const x=X+(fx+(e-430)*fk)*z,y=Y+(fy+44*fk)*z;g.save();g.translate(x,y);g.scale(1,.42);cnLu(g,I.lc,0,0,62*fk*z,.75*fl);g.restore()}g.restore();
+cnLueur(g,I.ve,X,Y,z,I.lc,.75*fl);g.restore();
 cnLu(g,I.lo,500,1400,760,.6*fl);cnLu(g,I.lc,500,1480,420,.7*fl);if(!m.D.re)cnBulles(m,500+150,620,1);
 [['tor',2.6,-.2,1080,[120,1190],.35,1],['hip',2,.15,900,[850,1010],0,-1],['poi',1,.3,1500,[60,880],-.12,1],['poi',.7,.5,1500,[-60,960],-.12,1],['poi',.8,.42,1400,[10,800],-.12,1]].forEach(([n,q,d,v,A,r,f],i)=>{const o=I[n],a=mv?t-d*4:2.4,x=n==='hip'?A[0]+Math.sin(T*.9)*16*mv:A[0]-420+a*(n==='tor'?150:250),y=A[1]-(n==='hip'?cnS(0,3,a)*170-170:n==='tor'?a*58:a*26)+Math.sin(T*1.5+i)*10*mv;if(n==='hip'&&a<0)return;cnLu(g,I.lo,x,y,q*95,.3);g.save();g.translate(x,y);g.rotate(r+Math.sin(T*1.7+i)*.06*mv+(n==='tor'?.7:0));g.scale(q*f,q);g.translate(-o.c[0],-o.c[1]);g.drawImage(o.v,o.x,o.y,o.w,o.h);g.restore()})}
 // ---------- Jouer une scène la première fois. Une seule à la fois ; les étapes déjà passées ne sont pas rejouées, elles restent dans « Tutos »
-function cnPremier(k){if(cnVu(k)||CN||PL||VI||document.querySelector('dialog[open]')||$('#jeF')||$('#jeZ'))return;if(k==='carnet'&&LOG.length){cnMarque(k);return}setTimeout(()=>{if(!$('#myv').hidden&&$('#myv .jrtop'))cnOuvre(k)},60)}
+function cnPremier(k){if(cnVu(k)||CN||PL||VI||document.querySelector('dialog[open]')||$('#jeF')||$('#jeZ'))return;if(k==='carnet'&&LOG.length){cnMarque(k);return}setTimeout(()=>{if(k==='carte'?EX.on:!$('#myv').hidden&&$('#myv .jrtop'))cnOuvre(k)},60)}
 // ---------- Petites visites, après chaque cinématique : la nouveauté expliquée pas à pas, avec les mêmes bulles que la visite guidée. reste : l'écran ne bouge pas à la fin
 const VICA=[
 {e:'base',c:['#acH [data-lg=book]'],t:'Ton carnet est ici',d:'Dans « Ma base », il t\'attend derrière ton avatar, en haut à gauche. Touche-le quand tu veux l\'ouvrir.'},
@@ -13700,7 +13708,7 @@ const kb=[-200,-300,400,350],kl={r:420,nuit:[[0,'#e4efee'],[1,'#5f8290']],jour:[
 I.pou=cnEclaire(await im([-140,-120,280,280],`<defs>${CNF}</defs>`+a2pou(0,0,1.05),px*2),-170,120,{r:420,bord:[-4,5],nuit:[[0,'#a8c4d0'],[1,'#3a6478']],jour:[[0,'#fff4d8'],[.5,'#f2cdb8'],[1,'#8a7a98']]});
 I.sa=cnEclaire(await im([-800,1050,2600,420],`<defs>${CNF}</defs>`+dgSable(1090),px*.7),500,1100,{r:1500,nuit:[[0,'#5a8a9c'],[1,'#17384c']],jour:[[0,'#fff4d8'],[1,'#6fa0ac']]});
 I.la=await im([-60,-180,120,320],dgLampe(),px*1.1);I.tre=[];for(const q of['xm','xp','xg'])I.tre.push(await im([0,0,56,56],lgIco(q,3),3*px));
-const f=async(v,p)=>{const[x,y,k]=A2SC.rond.f(v),o=cnEclaire(await im([-60,-80,1120,1080],nu(v,{sc:'rond'}),p),430,1100,{r:1250,bord:[0,-8],nuit:[[0,'#16303f'],[.6,'#345a70'],[1,'#5f93aa']],jour:[[0,'#fff3cf'],[.45,'#f7cf98'],[.75,'#9a93a4'],[1,'#3a5a74']]});o.f=[x+430*k,y+290*k,k,v.ma!=='n'];return o};I.fa=await f(mi,px*1.05);I.fb=await f(bi,px*.7);
+const f=async(v,p)=>{const[x,y,k]=A2SC.rond.f(v),o=cnEclaire(await im([-60,-80,1120,1080],nu(v,{sc:'rond'}),p),430,1100,{r:1250,bord:[0,-8],nuit:[[0,'#16303f'],[.6,'#345a70'],[1,'#5f93aa']],jour:[[0,'#fff3cf'],[.45,'#f7cf98'],[.75,'#9a93a4'],[1,'#3a5a74']]});o.f=[x+430*k,y+290*k,k,v.ma!=='n'];return o};I.fa=await f(mi,px*1.05);I.ve=await cnVerre((b,x)=>im(b,x),nu(mi,{sc:'rond'}),I.fa.f);I.fb=await f(bi,px*.7);
 const D=I.dos.D,s=.86,iv=(x,y)=>[(x+135)/s,(y-753)/s];I.br=cnEclaire(await im([400,100,900,900],`${D.defs}`+cnBras(D,[650,700],iv(900,1290),iv(806,1010),0),px*.9),600,-100,{r:1300,bord:[-7,11],nuit:[[0,'#5b8297'],[1,'#13202e']],jour:[[0,'#fff0cc'],[.4,'#d8b498'],[1,'#2f4a5c']]});
 m.pret=1})();suite.catch(e=>{if(PL===m)m.panne=e||1})}
 // Bulles, dans le repère du plan en cours. z : taille
@@ -13785,7 +13793,7 @@ const a=(mv?t:2.9)/5.2;plIm(g,I.tor,.16,1330-a*1500,1130-Math.sin(a*2.6)*190,5.6
 // Gros plan dans le noir : on ne voit que les yeux. La lampe s'allume, le visage sort de l'ombre
 visage(m,t){const{g,I,T,mv}=m,L=m.L<0?0:mv?Math.min(1,cnS(0,.1,m.L)*.6+cnS(.22,.5,m.L)*.4)*(m.L>.12&&m.L<.2?.3:1):cnS(0,.5,m.L),o=I.fa,[fx,fy,fk,ma]=o.f,z=1.4,X=500-fx*z,Y=650-fy*z+Math.sin(T*1.5)*8*mv;plCam(m,500+10*Math.sin(T*.4)*mv,690,1.02+.025*Math.min(7,t)*mv);plEau(m,[0,'#0a3047'],[.5,'#051b2b'],[1,'#020a12']);cnLu(g,I.lb,560,-100,700,.28);
 const b=I.fb,zb=.62;g.globalAlpha=.8;plIm(g,b,L*.5,-60,330+Math.sin(T*1.3+1)*9*mv,zb);g.globalAlpha=1;cnPous(m,34,I.lb,.45);
-g.save();g.translate(500,900);g.rotate(Math.sin(T*.8)*.022*mv);g.translate(-500,-900);cnD1(g,o,L,X,Y,z);if(ma)for(const e of[334,526]){const x=X+(fx+(e-430)*fk)*z,y=Y+(fy+34*fk)*z;g.save();g.translate(x,y);g.scale(1,.42);cnLu(g,L?I.lc:I.lb,0,0,62*fk*z,L?.8*L:.24);g.restore()}g.restore();
+g.save();g.translate(500,900);g.rotate(Math.sin(T*.8)*.022*mv);g.translate(-500,-900);cnD1(g,o,L,X,Y,z);cnLueur(g,I.ve,X,Y,z,L?I.lc:I.lb,L?.8*L:.24);g.restore();
 if(L>0){cnLu(g,I.lo,560,1420,900,.55*L);cnLu(g,I.lc,600,1400,520,.95*L);const e=mv?cnS(.85,1.3,m.L):0;if(e>0){cnLu(g,I.lc,560,1100,2600,e);g.setTransform(1,0,0,1,0,0);g.fillStyle=`rgba(255,248,220,${cnS(.4,1,e)})`;g.fillRect(0,0,m.cv.width,m.cv.height)}}plResp(m,500+190,860,1.5,210,640,.9)},
 // Par-dessus l'épaule : le faisceau balaie le récif, puis tout reprend ses couleurs
 recif(m,t){const{g,I,T,mv,cv,nu}=m,to=cnS(1.6,3.6,t),u=t/5.5;plCam(m,500+24*Math.sin(u*2.4),700-24*u,1.12-.08*plSm(u));
@@ -13822,7 +13830,7 @@ if(L>0){g.globalCompositeOperation='lighter';for(let i=0;i<46;i++){const v=.12+c
 // Contrechamp : les deux visages dans la lumière du trésor
 or(m,t){const{g,I,T,mv}=m,o=I.fa,[fx,fy,fk,ma]=o.f,b=I.fb,z=1.16,X=600-fx*z,Y=690-fy*z+Math.sin(T*1.5)*8*mv,fl=1+.07*Math.sin(T*3.1)*mv,u=t/5.5;plCam(m,500+12*u,700-10*u,1.03+.07*plSm(u));plEau(m,[0,'#0d4560'],[.5,'#17455c'],[1,'#5c4630']);cnLu(g,I.lb,480,-60,700,.4);cnLu(g,I.lo,500,1400,1000,.55*fl);cnPous(m,26,I.lb,.4);
 const zb=1.04,[bx,by,bk]=b.f;g.save();g.translate(195,900);g.rotate(-.06+Math.sin(T*.9+1)*.02*mv);g.translate(-195,-900);cnD1(g,b,.85,190-bx*zb,610-by*zb+Math.sin(T*1.4+2)*9*mv,zb);g.restore();
-g.save();g.translate(600,950);g.rotate(.03+Math.sin(T*.8)*.022*mv);g.translate(-600,-950);cnD1(g,o,1,X,Y,z);if(ma)for(const e of[334,526]){const x=X+(fx+(e-430)*fk)*z,y=Y+(fy+44*fk)*z;g.save();g.translate(x,y);g.scale(1,.42);cnLu(g,I.lc,0,0,62*fk*z,.75*fl);g.restore()}g.restore();
+g.save();g.translate(600,950);g.rotate(.03+Math.sin(T*.8)*.022*mv);g.translate(-600,-950);cnD1(g,o,1,X,Y,z);cnLueur(g,I.ve,X,Y,z,I.lc,.75*fl);g.restore();
 cnLu(g,I.lo,500,1440,800,.65*fl);cnLu(g,I.lc,500,1500,460,.8*fl);plTresor(m,500,1330,mv?t+.3:3,1.35);plResp(m,760,840,1.3,60,700,1)},
 // Tous les deux de dos, devant l'immensité vivante
 monde(m,t){const{g,I,T,mv}=m,u=t/6;plCam(m,500,690-30*plSm(u),1.2-.17*plSm(u));plEau(m,[0,'#b8f2ec'],[.22,'#57c4d2'],[.55,'#2388a8'],[1,'#0c4662']);cnLu(g,I.lc,500,-60,900,.95);plRais(m,500,-260,1800,.36,'235,253,248',11);
@@ -13969,6 +13977,123 @@ g.globalCompositeOperation='lighter';for(let i=0;i<70;i++){const v=.25+cnR(i)*.9
 plIm(g,I.bal,.45,900-t*30+Math.sin(T*.3)*10,400+Math.sin(T*.6)*14*mv,3.4,1,-.04);plBanc(m,300-t*14,480,10,.3,.5,1,1.6,9);
 {const x=X-622*z,y=Y-300*z+190,l=(420+40*Math.sin(T*20)*mv)*cnS(.2,1.6,t)+1;g.globalCompositeOperation='lighter';for(const[w,c]of[[84,'rgba(90,180,255,.34)'],[46,'rgba(150,235,255,.6)'],[18,'rgba(255,255,255,.9)']]){const q=g.createLinearGradient(x,0,x-l,0);q.addColorStop(0,c);q.addColorStop(1,'rgba(120,120,255,0)');g.fillStyle=q;g.beginPath();g.moveTo(x,y-w);g.quadraticCurveTo(x-l*.5,y-w*.8,x-l,y);g.quadraticCurveTo(x-l*.5,y+w*.8,x,y+w);g.fill()}g.globalCompositeOperation='source-over';cbBase(m,I.b,4,X,Y+190,z,1,null,-.03+Math.sin(T*.9)*.012*mv);if(mv&&m.T-(m.gl||0)>.12){m.gl=m.T;plBul(x-30,y,2,1,m)}}
 cnPous(m,30,I.lb,.6)}];
+// ---------- La carte d'exploration : une vieille carte marine se déroule, puis s'illumine sous les doigts. Phases : avant, touche, change, voila, fin
+// Repère de la carte : 1000 x 1080, l'Europe en projection de Mercator
+CNS.carte={n:'Ta carte d\'exploration',am:'epave',mu:['carte-1','carte-2'],tx:['Une vieille carte dort ici, roulée sur elle-même.','Passe ton doigt dessus…','C\'est ta carte d\'exploration. Chaque site où tu plonges s\'y allume.','Il reste tant d\'endroits à découvrir, à commencer par les plus proches.','On te montre comment la lire, pas à pas ?'],pret:csPret,av:csAvance,va:csVa,fin:v=>{if(!v)return;VI||viDebut(VICC)}};
+CNT.push(['carte','boussole','La carte d\'exploration',()=>!!ls(EXK,'')]);
+const csXY=(la,lo)=>[50+(lo+12)/43*900,1030-(180/Math.PI*Math.log(Math.tan(Math.PI/4+la*Math.PI/360))-37.4)*20.93],csIn=p=>p[0]>62&&p[0]<938&&p[1]>62&&p[1]<1018,
+csBord=(()=>{const r=i=>{const x=Math.sin(i*91.7+2.1)*9973.3;return x-Math.floor(x)},p=[];for(let i=0;i<=24;i++)p.push([14+i*40.5,10+r(i)*20]);for(let i=1;i<=26;i++)p.push([970+r(i+40)*22,10+i*40.7]);for(let i=1;i<=24;i++)p.push([986-i*40.5,1050+r(i+80)*22]);for(let i=1;i<26;i++)p.push([8+r(i+120)*22,1068-i*40.7]);return'M'+p.map(q=>q.map(Math.round).join(' ')).join('L')+'z'})(),
+// Le parchemin : taches, plis, bord brûlé, rose des vents et bêtes marines à l'encre
+csPapier=()=>{const E='#5a3414',v=(x,y,k=1)=>`<path transform="translate(${x} ${y}) scale(${k})" d="M-34 0q11-15 22 0t22 0 22 0" fill="none" stroke="${E}" stroke-width="4" stroke-linecap="round" opacity=".55"/>`;
+return`<defs>${CNF}<radialGradient id="csP" cx=".48" cy=".46" r=".78"><stop stop-color="#f3dfae"/><stop offset=".6" stop-color="#e2c385"/><stop offset=".86" stop-color="#b98a4c"/><stop offset="1" stop-color="#6b4420"/></radialGradient><clipPath id="csC"><path d="${csBord}"/></clipPath></defs>${a2p(csBord,'url(#csP)',9)}<g clip-path="url(#csC)"><path d="${csBord}" fill="#000" filter="url(#cnPa)"/><path d="${csBord}" fill="none" stroke="#3c1e08" stroke-width="54" opacity=".5" filter="url(#cnF26)"/>
+${[[210,860,90],[770,230,70],[640,930,60]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#7a4a1c" stroke-width="9" opacity=".2"/><circle cx="${x+8}" cy="${y-6}" r="${r-8}" fill="#7a4a1c" opacity=".09"/>`).join('')}
+${[250,500,750].map(x=>`<path d="M${x} 0V1080" stroke="#5a3414" stroke-width="7" opacity=".22"/><path d="M${x+6} 0V1080" stroke="#fff6d8" stroke-width="5" opacity=".4"/>`).join('')}${[360,720].map(y=>`<path d="M0 ${y}H1000" stroke="#5a3414" stroke-width="7" opacity=".2"/><path d="M0 ${y+6}H1000" stroke="#fff6d8" stroke-width="5" opacity=".36"/>`).join('')}
+<rect x="44" y="44" width="912" height="992" fill="none" stroke="${E}" stroke-width="5"/><rect x="56" y="56" width="888" height="968" fill="none" stroke="${E}" stroke-width="10" stroke-dasharray="37 37"/></g>
+${v(120,330)}${v(170,400,.8)}${v(110,560,.9)}${v(150,690)}${v(420,260,.8)}${v(520,930,.7)}${v(770,960,.7)}${v(330,130,.8)}
+<g transform="translate(168 200)" fill="none" stroke="${E}" stroke-width="5" stroke-linejoin="round"><circle r="66"/><circle r="52" stroke-width="3"/>${[0,90,180,270].map(a=>`<path transform="rotate(${a})" d="M0-98L15-15H-15z" fill="#e9cf97"/><path transform="rotate(${a})" d="M0-98V-15H15z" fill="${E}"/>`).join('')}${[45,135,225,315].map(a=>`<path transform="rotate(${a})" d="M0-64L10-12H-10z" fill="${E}"/>`).join('')}<circle r="11" fill="#a02418"/></g>
+<g transform="translate(150 800)" fill="none" stroke="${E}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M-70 20C-60-40 30-60 66-6C80 14 70 34 44 34C-10 38-40 40-70 20zM-70 20C-96 14-104-6-108-26C-92-24-82-16-76-4M-108-26C-118-14-122-2-120 12C-104 12-92 8-84 4"/><circle cx="38" cy="-2" r="5" fill="${E}"/><path d="M-6-42C-8-70-24-80-36-78M-4-44C2-72 18-80 30-76M10 30Q24 18 60 20"/></g>
+<g transform="translate(600 985) scale(.62)" fill="none" stroke="${E}" stroke-width="8" stroke-linecap="round"><path d="M-150 20q20-90 60-20M-60 20q24-110 70-20M40 20q22-84 60-20M118 20C120-40 150-60 176-44C196-30 186-10 160-14"/><circle cx="164" cy="-34" r="4" fill="${E}"/></g>`};
+async function csPret(){const m=CN,I=m.I={};m.k0='cn';cbTaille(m);const at=plAtelier(m,()=>CN===m),{px,mi,nu,im,dos,an}=at,cv=m.cv;cv.style.touchAction='none';m.vuT=0;m.di=0;m.tr=[];
+const eu=await fetch('eu.json').then(r=>r.json()).catch(()=>[]);if(CN!==m)throw 0;
+const pa=await im([0,0,1000,1080],csPapier(),Math.min(1.5,px*1.5)),k=pa.v.width/1000,g=pa.v.getContext('2d'),P=new Path2D();
+eu.forEach(p=>p.forEach(a=>a.forEach(r=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const q=r.map(([lo,la])=>{const c=csXY(Math.max(20,Math.min(75,la)),lo);x0=Math.min(x0,c[0]);x1=Math.max(x1,c[0]);y0=Math.min(y0,c[1]);y1=Math.max(y1,c[1]);return c});if(x1<62||x0>938||y1<62||y0>1018)return;q.forEach((c,i)=>i?P.lineTo(c[0],c[1]):P.moveTo(c[0],c[1]));P.closePath()})));
+const cadre=g=>{g.setTransform(k,0,0,k,0,0);g.beginPath();g.rect(62,62,876,956);g.clip();g.lineJoin='round'};
+g.save();cadre(g);for(const[w,c]of[[34,'rgba(96,60,20,.10)'],[20,'rgba(96,60,20,.14)']]){g.lineWidth=w;g.strokeStyle=c;g.stroke(P)}g.fillStyle='rgba(214,176,104,.8)';g.fill(P,'evenodd');g.fillStyle='rgba(120,74,24,.16)';g.fill(P,'evenodd');g.lineWidth=4.5;g.strokeStyle='#4a2a12';g.stroke(P);g.restore();
+const o=cnEclaire(pa,500,500,{r:900,nuit:[[0,'#54748a'],[.6,'#33506a'],[1,'#16263a']],jour:[[0,'#fff6dc'],[.6,'#ffe0a6'],[1,'#c08a58']]});I.pn=o.n;
+// La même carte, éclairée : côtes en feu, mers en bleu, tous les sites de l'app en étincelles
+const f=I.pf=o.v,h=f.getContext('2d');h.globalCompositeOperation='source-over';{const n=o.n.getContext('2d');n.globalCompositeOperation='source-atop';n.fillStyle='rgba(28,52,92,.34)';n.fillRect(0,0,o.n.width,o.n.height);n.globalCompositeOperation='source-over'}h.save();cadre(h);h.save();h.beginPath();h.rect(62,62,876,956);h.clip();{const q=h.createRadialGradient(480,560,60,480,560,720);q.addColorStop(0,'rgba(30,128,160,.86)');q.addColorStop(1,'rgba(8,52,86,.9)');h.fillStyle=q;h.fillRect(0,0,1000,1080)}h.fillStyle='rgba(196,146,74,.9)';h.fill(P,'evenodd');h.globalCompositeOperation='multiply';h.fillStyle='rgba(214,160,96,.75)';h.fill(P,'evenodd');h.restore();h.globalCompositeOperation='lighter';for(const[w,c]of[[22,'rgba(50,160,200,.09)'],[10,'rgba(80,200,225,.13)'],[2.6,'rgba(255,206,110,.8)']]){h.lineWidth=w;h.strokeStyle=c;h.stroke(P)}h.restore();
+const T=S.map(s=>csXY(s.la,s.lo)).filter(csIn);h.save();h.setTransform(k,0,0,k,0,0);h.fillStyle='rgba(170,245,255,.85)';h.beginPath();T.forEach(([x,y])=>{h.moveTo(x+1.7,y);h.arc(x,y,1.7,0,7)});h.fill();h.restore();
+// Quelques colonnes de lumière bien réparties ; en or, les sites déjà plongés
+const vu=new Set(),mo=S.filter(exFait).map(s=>csXY(s.la,s.lo)).filter(csIn),cel=(l,t,or,n)=>l.forEach(([x,y],i)=>{const c=Math.floor(x/t)+'.'+Math.floor(y/t);if(vu.has(c)||I.co.length>=n)return;vu.add(c);I.co.push({u:x/1000,v:y/1080,or,a:cnR(i)})});I.co=[];cel(mo,18,1,40);cel(T.map((p,i)=>[cnR(i),p]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]),62,0,95);I.co.sort((a,b)=>a.v-b.v);m.or=mo.length;
+I.tx=cnToile(Math.round(1000*k),Math.round(1080*k));I.tm=cnToile(I.tx.width>>1,I.tx.height>>1);I.mk=cnToile(125,135);
+const bm=c=>{const v=cnToile(32,256),g=v.getContext('2d');for(let x=0;x<32;x++){const a=Math.pow(1-Math.abs(x-15.5)/16,2.2),q=g.createLinearGradient(0,0,0,256);q.addColorStop(0,`rgba(${c},0)`);q.addColorStop(1,`rgba(${c},${a})`);g.fillStyle=q;g.fillRect(x,0,1,256)}return v};I.bo=bm('255,206,100');I.bc=bm('110,225,255');
+// Décor : la cabine de l'épave, sa table, nos mains
+const fl=(s,q)=>`<defs><filter id="cnFl" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${q}"/></filter></defs><g filter="url(#cnFl)">${s}</g>`,hw=Math.min(1080,m.vw/2+90),bx=[500-hw,-110,2*hw,1620],lu=[500,600];
+I.ca=cnEclaire(await im(bx,fl(cnCabine(),5),px*.7),...lu,{r:1100,nuit:[[0,'#5a7f92'],[.6,'#2c4c60'],[1,'#132534']],jour:[[0,'#d9f0dc'],[.3,'#a98f62'],[.62,'#2f6a78'],[1,'#0e2a3c']]});I.cb=cnEclaire(await im(bx,fl(cnCabine(),16),px*.3),500,1300,{r:1500,nuit:[[0,'#234'],[1,'#123']],jour:[[0,'#e0dca0'],[.45,'#5f9fb0'],[1,'#1f4f66']]});
+I.ta=cnEclaire(await im([bx[0],bx[1],bx[2],1720],`<g transform="translate(0 -403) scale(1 1.15)">${cnTable()}</g>`,px*.8),...lu,{r:800,nuit:[[0,'#5a7f92'],[1,'#101d2a']],jour:[[0,'#fff0c4'],[.5,'#b98f68'],[1,'#173444']]});
+const s=m.s1=.74,X=m.ax=500-430*s,Y=m.ay=1075-270*s,iv=(x,y)=>[(x-X)/s,(y-Y)/s],op={x:iv(500,560)[0],y:iv(500,560)[1],r:1150,bord:[0,13],nuit:[[0,'#5b8297'],[1,'#13202e']],jour:[[0,'#ffeec0'],[.32,'#c89a70'],[.62,'#456074'],[1,'#182a3a']]};I.dos=await dos(PF.av,px*.86,op);const D=m.D=I.dos.D;
+I.bd=cnEclaire(await im([280,-260,1000,1300],cnBras(D,[650,700],iv(1010,1230),iv(930,800),0),px*.8),op.x,op.y,op);I.bg=cnEclaire(await im([-420,-260,1000,1300],cnBras(D,[205,690],iv(-10,1230),iv(70,800),1),px*.8),op.x,op.y,op);
+I.ma=cnEclaire(await im([-160,-160,260,900],cnBras(D,[0,900],[10,600],[0,60],0),px*1.5),-60,-60,{r:800,bord:[4,7],nuit:[[0,'#b5cdd6'],[1,'#31505f']],jour:[[0,'#fff2cc'],[.4,'#c9a078'],[1,'#234050']]});
+I.bul=await im([-24,-24,48,48],a2b(0,0,20),2);
+{const[x,y,q]=A2SC.rond.f(mi),a=I.fa=cnEclaire(await im([-60,-80,1120,1080],nu(mi,{sc:'rond'}),px*1.05),430,1150,{r:1200,bord:[0,-9],nuit:[[0,'#345'],[1,'#123']],jour:[[0,'#fff6d4'],[.4,'#d8d0a0'],[.7,'#6f98a4'],[1,'#2c4c66']]});a.f=[x+430*q,y+290*q,q,mi.ma!=='n'];I.ve=await cnVerre((b,x)=>im(b,x),nu(mi,{sc:'rond'}),a.f)}
+// Les animaux de lumière
+for(const[n,z]of[['bal',5],['dau',3],['tor',3],['med',2]]){const a=await an(n,z),v=cnToile(a.v.width,a.v.height),q=v.getContext('2d');q.drawImage(a.v,0,0);q.globalCompositeOperation='source-atop';q.fillStyle='rgba(60,190,235,.62)';q.fillRect(0,0,v.width,v.height);a.v=v;a.n=null;I[n]=a}
+const L=c=>{const v=cnToile(128,128),g=v.getContext('2d'),q=g.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,`rgba(${c},1)`);q.addColorStop(.4,`rgba(${c},.42)`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(0,0,128,128);return v};I.lm=L('255,255,255');I.sb=L('214,186,130');
+const pt=e=>{if(CN!==m||m.p!=='touche'||m.au!=null)return;const r=cv.getBoundingClientRect(),q=m.k*m.vz.z,x=(e.clientX-r.left-m.W/2)/q+500,y=(e.clientY-r.top-m.H/2)/q+m.vz.y;csTouche(m,(x-m.vz.x0)/m.vz.w,(y-m.vz.y0)/(m.vz.w*1.08))};cv.addEventListener('pointermove',pt);cv.addEventListener('pointerdown',pt);
+m.p='avant';m.t=0;m.s0={}}
+// Le doigt laisse une trace de lumière sur la carte
+function csTouche(m,u,v){if(u<-.03||u>1.03||v<-.03||v>1.03)return;const g=m.I.mk.getContext('2d'),a=m.la||[u,v],d=Math.hypot(u-a[0],v-a[1]),n=Math.max(1,Math.ceil(d/.035));g.globalCompositeOperation='source-over';for(let i=1;i<=n;i++){const x=(a[0]+(u-a[0])*i/n)*125,y=(a[1]+(v-a[1])*i/n)*135;g.globalAlpha=.7;g.drawImage(m.I.lm,x-17,y-17,34,34)}m.la=[u,v];m.di+=d;if(!m.vuT){m.vuT=m.t+.001;cnSon('cin-lueur',.6)}m.tr.push([u,v,m.T]);if(m.tr.length>40)m.tr.shift()}
+function csVa(a){const m=CN;if(a==='ouvre'&&m.p==='touche'&&m.au==null){m.au=m.t;m.la=null}}
+// L'image de la carte à cet instant. L : 0 sombre, 1 tout allumé, sinon selon les traces du doigt
+function csCarte(m,L){const{I}=m,t=I.tx,g=t.getContext('2d');if(L===1)return I.pf;if(L===0)return I.pn;const k=I.tm,q=k.getContext('2d');q.globalCompositeOperation='copy';q.drawImage(I.mk,0,0,k.width,k.height);q.globalCompositeOperation='source-in';q.drawImage(I.pf,0,0,k.width,k.height);g.globalCompositeOperation='source-over';g.clearRect(0,0,t.width,t.height);g.drawImage(I.pn,0,0);g.drawImage(k,0,0,t.width,t.height);return t}
+// Carte posée à plat, vue en perspective : bande par bande. V.v(y) : ligne de la carte, V.w(y) : sa largeur à l'écran
+function csPose(m,V,c,a=.5){const{g}=m,n=CNL>1?70:260,W=c.width,H=c.height,h=(V.y1-V.y0)/n;for(let i=0;i<n;i++){const y=V.y0+i*h,v0=V.v(y),v1=V.v(y+h),w=V.w(y+h/2);if(v1<=0||v0>=1)continue;const p=Math.max(0,v0),q=Math.min(1,v1);if(q-p<1e-5)continue;g.drawImage(c,(.5-a)*W,p*H,2*a*W,Math.max(.5,(q-p)*H),V.x-a*w,y+(p-v0)/(v1-v0)*h,2*a*w,h*(q-p)/(v1-v0)+1.2)}}
+// Vue par-dessus la tête : un trapèze
+const csTrap=(x,y0,y1,w0,w1)=>({x,y0,y1,w:y=>w0+(w1-w0)*(y-y0)/(y1-y0),v:y=>{const t=(y-y0)/(y1-y0);return t*w1/((1-t)*w0+t*w1)},p:(u,v)=>{const t=v*w0/(w1-v*(w1-w0)),w=w0+(w1-w0)*t;return[x+(u-.5)*w,y0+t*(y1-y0),w/1000]}}),
+// Vue rasante : la caméra vole au-dessus de la carte. c : où elle est (1 : bord sud), h : ligne d'horizon
+csRase=(x,c,h,F=900,C=190)=>({x,y0:h+C/(c*1.08),y1:1720,w:y=>F*(y-h)/C,v:y=>c-C/(y-h)/1.08,p:(u,v)=>{const z=(c-v)*1.08;return z<.09?null:[x+(u-.5)*F/z,h+C/z,F/z/1000]}});
+// Colonnes de lumière sur les sites. f(c) : hauteur de 0 à 1
+function csCol(m,V,f,H=230){const{g,I,T,mv}=m;g.globalCompositeOperation='lighter';I.co.forEach((c,i)=>{if(CNL>1&&i%2&&!c.or)return;const a=f(c);if(a<=0)return;const p=V.p(c.u,c.v);if(!p||p[1]>1700)return;const s=Math.min(2.4,p[2]),h=H*s*a*(c.or?1.5:.55+.6*c.a)*(1+.06*Math.sin(T*2*mv+i)),w=(c.or?26:17)*s;g.globalAlpha=Math.min(1,a)*(c.or?1:.55);g.drawImage(c.or?I.bo:I.bc,p[0]-w/2,p[1]-h,w,h);const r=(c.or?30:17)*s;g.drawImage(c.or?I.lo:I.lb,p[0]-r,p[1]-r*.45,2*r,r*.9);g.drawImage(I.lc,p[0]-r*.35,p[1]-r*.18,r*.7,r*.36)});g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+function csHolo(m,n,x,y,z,f,r=0,a=.8,sy=1){const{g,I}=m,o=I[n];cnLu(g,I.lb,x,y,z*(n==='bal'?95:70),.34*a);g.globalCompositeOperation='lighter';g.globalAlpha=a;g.save();g.translate(x,y);g.rotate(r);g.scale(z*f,z*sy);g.translate(-o.c[0],-o.c[1]);g.drawImage(o.v,o.x,o.y,o.w,o.h);g.restore();g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+const csFond=(m,c,e=0)=>{if(m.H/m.k<1200)c-=e;return c};
+function csAvance(m,dt){const c=m.cv.parentNode;if(c.clientWidth!==m.W||c.clientHeight!==m.H)cbTaille(m);m.T+=dt;m.t+=dt;const p=m.p,t=m.t,lib=!m.par,va=q=>{m.p=q;m.t=0;m.b=[];m.s0={}},q=m.d.querySelector('.cnq');
+if(p==='avant'){if(!m.s0.a&&t>1){m.s0.a=1;cnSon('cin-livre',.8)}if(t>5&&lib){va('touche');cnTexte(1,'<button type="button" class="cng" data-cn="ouvre">Toucher la carte</button>');m.d.querySelector('.cng').focus({preventScroll:true})}}
+else if(p==='touche'){if(m.au==null&&!m.vuT&&t>7&&lib)m.au=t;if(m.au!=null){const u=(t-m.au)/2.7;if(m.mv&&u<=1){const s=plSm(u);csTouche(m,.2+.62*s,.62+.2*Math.sin(s*7.2)-.12*s)}}
+if(m.au!=null&&t-m.au>(m.mv?2.8:.5)||m.vuT&&m.au==null&&(t-m.vuT>5||m.di>2.6)){va('change');q.innerHTML='';m.d.querySelector('#cnT').textContent='';m.d.querySelector('[data-cn=passe]').focus({preventScroll:true});cnSon('cin-lueur',.9);muJoue('carte-2')}}
+else if(p==='change'){if(!m.s0.t&&t>1.7){m.s0.t=1;cnTexte(2)}if(t>7.6&&lib){va('voila');cnTexte(3)}}
+else if(p==='voila'){if(t>6.4&&lib){va('fin');cnTexte(4,'<button type="button" class="cng" data-cn="va">Oui, montre-moi</button><button type="button" class="cnx" data-cn="sans">Non merci</button>');m.d.querySelector('[data-cn=passe]').hidden=true;m.d.querySelector('.cng').focus({preventScroll:true})}}
+if(CN!==m||!m.I)return;const{g,mv}=m;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#04101c';g.fillRect(0,0,m.cv.width,m.cv.height);CSP[m.p](m,mv?m.t:{avant:4.6,touche:m.t,change:4.4,voila:3.4,fin:3}[m.p]);
+g.setTransform(1,0,0,1,0,0);g.drawImage(m.I.vi,0,0,m.cv.width,m.cv.height);const a=m.p==='change'?0:1-cnS(0,m.red?.5:m.p==='avant'?1.2:.3,m.t);if(a>0){g.fillStyle=`rgba(3,12,22,${a})`;g.fillRect(0,0,m.cv.width,m.cv.height)}}
+// Un rouleau de parchemin, du point A au point B
+function csRoul(m,A,B,r0,r1,L){const{g}=m,a=Math.atan2(B[1]-A[1],B[0]-A[0]),nx=-Math.sin(a),ny=Math.cos(a),x=(A[0]+B[0])/2,y=(A[1]+B[1])/2,r=(r0+r1)/2,q=g.createLinearGradient(x-nx*r,y-ny*r,x+nx*r,y+ny*r);(L?[[0,'#4a2f16'],[.3,'#d8b878'],[.5,'#fff0c4'],[.75,'#c79a5a'],[1,'#3c220e']]:[[0,'#0f1a26'],[.3,'#5a5a56'],[.5,'#958c74'],[.75,'#4e5050'],[1,'#0c1722']]).forEach(([a,b])=>q.addColorStop(a,b));
+g.fillStyle='rgba(2,8,15,.4)';g.beginPath();g.ellipse(x,y+r*.8,r*1.7,(B[1]-A[1])*.54,0,0,7);g.fill();g.beginPath();g.moveTo(A[0]-nx*r0,A[1]-ny*r0);g.lineTo(A[0]+nx*r0,A[1]+ny*r0);g.lineTo(B[0]+nx*r1,B[1]+ny*r1);g.lineTo(B[0]-nx*r1,B[1]-ny*r1);g.closePath();g.fillStyle=q;g.fill();g.lineWidth=7;g.lineJoin='round';g.strokeStyle='#13212e';g.stroke();
+for(const[P,k]of[[A,r0],[B,r1]]){g.fillStyle=L?'#b98a4c':'#3c4c54';g.beginPath();g.ellipse(P[0],P[1],k,k*.5,0,0,7);g.fill();g.stroke()}g.lineWidth=4;g.beginPath();for(let i=0;i<26;i++){const f=i/26,b=i*.55;g.lineTo(B[0]+Math.cos(b)*r1*.8*(1-f),B[1]+Math.sin(b)*r1*.4*(1-f))}g.stroke()}
+// La cabine et la table, communes aux plans larges
+function csLieu(m,L,w=0){const{g,I}=m;cnD1(g,I.ca,L,w,-45);cnHublot(m,w,-45,L);cnD1(g,I.ta,L);cnLu(g,I.lb,500,700,640,.3*L)}
+// Le plongeur de dos et ses mains. a : ouverture des bras (0 à .5)
+function csNous(m,a,L){const{g,I,T,mv,ax,ay,s1:s}=m,by=Math.sin(T*1.5)*5*mv,d=(.5-a)*830;cnD1(g,I.bg,L,ax+d,ay+by*.4,s);cnD1(g,I.bd,L,ax-d,ay+by*.4,s);plDos(m,I.dos,ax+430*s,ay+500*s+by,s,L);if(!m.D.re)cnBulles(m,ax+430*s+190,ay+430*s,.9)}
+const CSV=csTrap(500,466,940,630,925);
+const CSP={
+// La carte se déroule sous nos mains
+avant(m,t){const{g,I,T}=m,u=plSm(t/5),a=.055+.445*plSm((t-1)/2.9);plCam(m,500,csFond(m,712-24*u,70),1.02+.1*u);csLieu(m,.14);g.save();g.translate(500,945);g.scale(1,.12);g.globalAlpha=.8;g.drawImage(I.ln,-560,-560,1120,1000);g.restore();g.globalAlpha=1;
+csPose(m,CSV,I.pn,a);const r=46*(1.05-a)+14;for(const s of[-1,1])csRoul(m,CSV.p(.5+s*a,-.015),CSV.p(.5+s*a,1.015),r*.72,r,0);
+const p=cnS(1,1.6,t)*(1-cnS(2.6,4.4,t));if(p>0&&m.mv)for(let i=0;i<14;i++){const x=500+(cnR(i)-.5)*900*(.3+a),y=640+(cnR(i+9)-.5)*420-(t-1)*40*cnR(i+3),z=60+cnR(i+4)*90;g.globalAlpha=.16*p;g.drawImage(I.sb,x-z,y-z*.6,2*z,1.2*z)}g.globalAlpha=1;
+cnLu(g,I.lb,560,250,460,.25);cnPous(m,34,I.lb,.55);csNous(m,Math.min(.5,a+.02),.2)},
+// De tout près : le doigt réveille l'encre
+touche(m,t){const{g,I,T,mv}=m,H=m.H/m.k,w=H<1200?860:Math.min(960,m.vw*.99),z=1+.03*plSm(t/7)*mv;m.vz={z,y:700,w,x0:500-w/2,y0:700-w*.54};const V=m.vz;plCam(m,500,700,z);cnD1(g,I.ta,.2,-450,-900,1.9);g.fillStyle='rgba(3,10,18,.55)';g.fillRect(-900,-300,2800,2100);
+g.drawImage(csCarte(m,m.di>0?.5:0),V.x0,V.y0,w,w*1.08);const X=u=>V.x0+u*w,Y=v=>V.y0+v*w*1.08;
+m.tr.forEach(([u,v,n],i)=>{const a=1-(m.T-n)/1.1;if(a>0){cnLu(g,I.lo,X(u),Y(v),70*a+20,.35*a);const q=cnR(i+n*7);cnLu(g,I.lc,X(u)+(q-.5)*90,Y(v)-(1-a)*90*q,14,a)}});
+if(!m.vuT&&m.au==null){const p=mv?(T*.7)%1:.4;g.globalCompositeOperation='lighter';g.lineWidth=7;g.strokeStyle=`rgba(255,220,140,${.8*(1-p)})`;g.beginPath();g.arc(500,720,40+90*p,0,7);g.stroke();g.globalCompositeOperation='source-over';cnLu(g,I.lo,500,720,90,.5+.2*Math.sin(T*3)*mv)}
+if(m.la&&m.vuT)cnLu(g,I.lc,X(m.la[0]),Y(m.la[1]),90,.6);
+if(m.au!=null&&mv){const l=m.la||[.2,.62],e=cnS(0,.35,t-m.au);g.save();g.translate(X(l[0])+18,Y(l[1])+150+(1-e)*600);g.rotate(-.22);g.scale(1.2,1.2);cnD1(g,I.ma,.55);g.restore()}
+cnPous(m,24,I.lo,.45)},
+// La lumière gagne toute la carte, puis on la survole
+change(m,t){const{g,I,T,mv}=m;if(t<1.5&&mv){const V=m.vz,l=m.la||[.5,.5],e=t/1.35,q=I.mk.getContext('2d'),r=170*e*e+10;q.globalAlpha=.55;q.drawImage(I.lm,l[0]*125-r,l[1]*135-r,2*r,2*r);q.globalAlpha=1;const w=V.w,X=V.x0+l[0]*w,Y=V.y0+l[1]*w*1.08;plCam(m,500+(X-500)*.25*e,700+(Y-700)*.25*e,V.z*(1+.35*e*e));cnD1(g,I.ta,.3,-450,-900,1.9);g.drawImage(csCarte(m,.5),V.x0,V.y0,w,w*1.08);cnLu(g,I.lc,X,Y,200+900*e,.7*(1-e*.4));g.globalCompositeOperation='lighter';g.lineWidth=26*(1-e)+4;g.strokeStyle=`rgba(255,226,150,${.8*(1-e*.7)})`;g.beginPath();g.arc(X,Y,60+900*e*e,0,7);g.stroke();g.globalCompositeOperation='source-over';
+g.setTransform(1,0,0,1,0,0);g.fillStyle=`rgba(255,246,214,${cnS(1.05,1.5,t)})`;g.fillRect(0,0,m.cv.width,m.cv.height);return}
+const s=mv?t-1.5:3,u=plSm(s/6.4),V=csRase(500+90*Math.sin(u*2.2-.6),1.24-.36*u,390-40*u);plCam(m,500,csFond(m,700,-40),1.02,(.05-.09*u)*mv);cnD1(g,I.cb,.75,0,-240,1.15);cnLu(g,I.lb,500,V.y0-40,900,.5);
+csPose(m,V,I.pf);{const q=g.createLinearGradient(0,V.y0-150,0,V.y0+260);q.addColorStop(0,'rgba(16,60,84,0)');q.addColorStop(.38,'rgba(16,60,84,.8)');q.addColorStop(1,'rgba(16,60,84,0)');g.fillStyle=q;g.fillRect(-900,V.y0-150,2800,410)}
+csCol(m,V,c=>mv?cnS(.2+(1-c.v)*2.2+c.a*.5,.9+(1-c.v)*2.2+c.a*.5,s):1);
+csHolo(m,'dau',-120+s*185,600-Math.sin(s*1.15)*150,1.9,1,-.55*Math.cos(s*1.15)*mv,.85);csHolo(m,'tor',980-s*70,470+Math.sin(T*1.1)*14*mv,1.5,-1,.06*Math.sin(T*1.3)*mv,.75,1+.05*Math.sin(T*2.6)*mv);
+cnPous(m,40,I.lc,.6);if(mv&&s<.6){g.setTransform(1,0,0,1,0,0);g.fillStyle=`rgba(255,246,214,${1-cnS(0,.6,s)})`;g.fillRect(0,0,m.cv.width,m.cv.height)}},
+// La carte vit entre nos mains : une baleine de lumière en sort
+voila(m,t){const{g,I,T,mv}=m,u=plSm(t/6.4);plCam(m,500,csFond(m,720-34*u,70),1.2-.16*u);csLieu(m,.85);g.save();g.translate(500,945);g.scale(1,.12);g.globalAlpha=.7;g.drawImage(I.ln,-560,-560,1120,1000);g.restore();g.globalAlpha=1;
+csPose(m,CSV,I.pf);for(const s of[-1,1])csRoul(m,CSV.p(.5+s*.5,-.015),CSV.p(.5+s*.5,1.015),27,38,1);cnLu(g,I.lb,500,700,560,.22);csCol(m,CSV,()=>.8,110);
+const w=mv?t:3,e=cnS(.2,3,w);csHolo(m,'bal',760-w*62,700-400*e+Math.sin(T*.9)*10*mv,.8+2*e,-1,.42*(1-e)-.05*Math.sin(T*.8)*mv,.9*cnS(.1,1,w),1+.02*Math.sin(T*1.6)*mv);csHolo(m,'med',250,430+Math.sin(T*1.3)*16*mv,1.1*cnS(1,2.4,w)+.01,1,0,.7,1+.07*Math.sin(T*3)*mv);
+g.globalCompositeOperation='lighter';for(let i=0;i<60;i+=CNL>1?2:1){const v=.12+cnR(i)*.16,a=(T*mv*v+cnR(i+40))%1,x=500+(cnR(i+80)-.5)*(700+a*300)+Math.sin(T*mv+i)*12,y=820-a*760,r=(5+cnR(i+7)*8)*1.6;g.globalAlpha=Math.min(1,a*6)*(1-a)*.9;g.drawImage(i%3?I.lb:I.lo,x-r,y-r,2*r,2*r)}g.globalAlpha=1;g.globalCompositeOperation='source-over';csNous(m,.5,.9)},
+// Contrechamp : la carte se reflète dans le masque
+fin(m,t){const{g,I,T,mv}=m,o=I.fa,[fx,fy,fk,ma]=o.f,z=1.36,u=Math.min(1,t/6),X=500-fx*z,Y=640-fy*z+Math.sin(T*1.5)*7*mv,fl=1+.07*Math.sin(T*2.3)*mv;plCam(m,500-14*u,csFond(m,690-12*u,20),1.05+.08*plSm(u));cnD1(g,I.cb,.8,Math.sin(T*.4)*8*mv,-60);cnLu(g,I.lb,560,200,620,.4);cnLu(g,I.lb,500,1360,900,.55*fl);csHolo(m,'bal',1080-(T*24)%1500,250,2.1,-1,0,.4);cnPous(m,30,I.lb,.45);
+g.save();g.translate(500,900);g.rotate(Math.sin(T*.8)*.02*mv);g.translate(-500,-900);cnD1(g,o,1,X,Y,z);
+cnReflet(g,I.ve,X,Y,z,.72,q=>{const v=I.pf,k=v.width/1000;for(const x of PF.av.ma==='u'?[0]:[238,438])q.drawImage(v,72*k,72*k,856*k,900*k,x||238,205,x?184:384,176);const h=q.createLinearGradient(0,212,0,318);h.addColorStop(0,'#000');h.addColorStop(1,'rgba(0,0,0,0)');q.globalCompositeOperation='destination-out';q.fillStyle=h;q.fillRect(230,190,400,200)},'source-over');g.restore();
+cnLu(g,I.lb,500,1420,760,.6*fl);cnLu(g,I.lc,500,1500,460,.7*fl);if(!m.D.re)cnBulles(m,650,620,1);
+csHolo(m,'dau',(mv?-160+((t*150)%1500):240),1010-Math.sin(t*1.1)*90,1.7,1,-.3*Math.cos(t*1.1)*mv,.8)}};
+// ---------- La petite visite : où est la carte, puis comment la lire
+const VICC=[
+{e:'liste',h:1,c:['#exS'],t:'Ta carte est ici',d:'Dans « Explorer », juste sous la recherche. Touche ce bouton quand tu veux l\'ouvrir.'},
+{e:'explo',c:['#myv h2','#myv .exn','#myv .exg'],t:'Elle s\'éclaire avec toi',d:'Chaque site de ton carnet éclaire sa région, en doré. Au début elle est sombre, c\'est normal.'},
+{e:'explo',c:['#myv .exw'],t:'Dis-lui où tu habites',d:'Choisis ta ville : la carte te proposera des sites tout près. Ton adresse reste sur cet appareil.'},
+{e:'explo',c:['#exId','#myv .exl'],t:'Trois idées par semaine',d:'Des sites où tu n\'as jamais plongé, près de chez toi et selon ton brevet. L\'étoile les garde dans « À faire ».'},
+{e:'explo',c:()=>[$('#myv .exd')],t:'Tes défis',d:'À ton rythme, sans date limite. Ni la profondeur ni le nombre de plongées ne comptent.'},
+{e:'explo',c:['#myv [data-jr=new]'],t:'C\'est tout !',d:'Note une plongée, et regarde sa région s\'éclairer. Pour revoir ces explications : le bouton « ? » sur la carte, puis « Tutos ».'}];VICC.reste=1;
 // Revoir la visite guidée : la descente (« Passer » mène à la visite), puis les étapes
 function viRevoir(){if(VI||PL)return;$('#legend').hidden=true;$('#vLeg').setAttribute('aria-expanded','false');if(!viPlein())plOuvre(viDebut)}
 // ---------- Le jeu à plusieurs, sans compte. Deux idées séparées :
@@ -15920,7 +16045,7 @@ const envoi=navigator.sendBeacon?.bind(navigator);if(envoi)navigator.sendBeacon=
 const s=document.createElement('script');s.type='module';s.src='https://static.cloudflareinsights.com/beacon.min.js';s.dataset.cfBeacon=JSON.stringify({token:jeton,spa:false});document.head.append(s)}}</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update().catch(()=>{})})}).catch(()=>{});let d=0;const had=!!navigator.serviceWorker.controller;
 // La page vient presque toujours du réseau : elle est déjà à jour quand la mise à jour finit de s'installer. On compare, et on ne recharge que si elle est vraiment ancienne, jamais sous les yeux : au moment où l'app passe à l'arrière-plan.
-const jour=async()=>{try{const k=(await caches.keys()).filter(x=>/^plongee-v\d/.test(x)).sort((a,b)=>a.slice(9)-b.slice(9)),p=k.length&&await(await caches.open(k[k.length-1])).match("index.html"),t=p?await p.text():"",i=t.indexOf("const VER='31/12/2026 (cinématiques, musiques, Tutos)'")}catch(e){return false}};
+const jour=async()=>{try{const k=(await caches.keys()).filter(x=>/^plongee-v\d/.test(x)).sort((a,b)=>a.slice(9)-b.slice(9)),p=k.length&&await(await caches.open(k[k.length-1])).match("index.html"),t=p?await p.text():"",i=t.indexOf("const VER='31/12/2026 (cinématique de la carte)'")}catch(e){return false}};
 navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(d||!had)return;d=1;if(await jour()){d=0;return}const r=()=>{if(document.visibilityState==="hidden"&&!location.hash&&window.majPret&&majPret()&&(!majTouche()||document.querySelector("#myv").hidden))location.reload()};r();document.addEventListener("visibilitychange",r)})})</script>
 </body>
 </html>
