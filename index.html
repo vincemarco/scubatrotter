@@ -698,7 +698,7 @@ body:has(#myv:not([hidden]) .pkp) #exb{display:none}
 #list .sosl{display:flex;width:100%;height:auto;min-height:56px;text-align:left;align-items:center;gap:12px;border:0;border-radius:14px;background:var(--sos);color:var(--sosf);padding:12px 16px;margin:0 0 8px}#list .sosl:hover{background:var(--sos)}#list .sosl small{color:inherit;display:block}#list .sosl svg{width:24px;height:24px;flex:none}
 .sosc{width:100%;justify-content:center;margin:4px 0 0}
 #sosV{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:var(--card);color:var(--ink);overflow:auto;overscroll-behavior:contain;font-family:Overpass,system-ui,sans-serif}
-#sosV::backdrop{background:rgba(5,18,24,.6)}
+#sosV .sosf>summary{font-weight:800;font-size:17px;min-height:44px;display:flex;align-items:center;cursor:pointer;list-style:none}#sosV .sosf>summary::after{content:'▾';margin-left:auto;padding-left:10px}#sosV .sosf[open]>summary::after{transform:rotate(180deg);padding:0 10px 0 0}#sosV .sosf.sosk{padding-block:4px}#sosV .sosf.sosk[open]{padding-bottom:14px}#sosV .sosp2{margin-bottom:8px}#sosV .sosf0 p{margin:0}#sosV::backdrop{background:rgba(5,18,24,.6)}
 .sosh{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;background:var(--card);padding:calc(12px + env(safe-area-inset-top)) 20px 10px}
 .sosh h2{margin:0;flex:1;font-size:22px;line-height:1.15}.sosh button{flex:none;border:0;border-radius:22px;height:44px;padding:0 16px;background:var(--soft);color:var(--ink);font:700 15px Overpass,system-ui,sans-serif;cursor:pointer}
 .sosp{padding:0 20px calc(28px + env(safe-area-inset-bottom))}.sosp p{margin:0 0 10px;font-size:16px;line-height:1.45}
@@ -9745,11 +9745,13 @@ else if(p)cais='<section class="sosk"><h3>Caissons hyperbares</h3><p>Pas encore 
 const inc=!p?`<p class="sosw">Pays inconnu. Choisis-le, ou touche « Ma position exacte ».</p>`:vo.length&&sosSur(p)?`<p class="sosw">${vs.length?'Tu es près d\'une frontière : appelle le numéro du pays où tu te trouves.':'Un pays tout proche n\'est pas encore vérifié : ces numéros n\'y sont pas garantis.'}</p>`:p&&!P?`<p class="sosw">${ue||au?'Fiche incomplète pour ce pays : seuls les numéros ci-dessous sont vérifiés.':'Numéros pas encore vérifiés pour ce pays. Demande le numéro d\'urgence au centre de plongée ou à une personne sur place.'}</p>`:'';
 const mode=P?`<p>${esc(P.sourd[0])}${P.sourd[1]?` <a href="sms:${P.sourd[1]}" style="color:inherit;font-weight:700">Écrire au ${P.sourd[1]}</a>`:''}</p>`:'';
 const pays=(!s||s.perso||!p||P?`<div class="sospay" role="group" aria-label="Pays">${Object.entries(SOS.pays).map(([k,v])=>`<button type="button" data-so="${k}" aria-pressed="${k===p}">${v.n}</button>`).join('')}</div>`:'')+(s&&p&&!s.perso?'':`<label class="sosau">Autre pays <select id="sosPy"><option value="">Choisir</option>${[...SOS.ue,...Object.keys(SOS.autres)].map(k=>[k,sosNom(k)]).sort((a,b)=>a[1].localeCompare(b[1],'fr')).map(([k,n])=>`<option value="${k}"${k===p?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`);
+const ouv=[...document.querySelectorAll('#sosV .sosk.sosf[open]>summary')].map(e=>trSrc(e).trim()),pl1=x=>x.replace(/^<section class="sosk"><h3>(.*?)<\/h3>/,(m,t)=>`<details class="sosk sosf"${ouv.includes(t)?' open':''}><summary>${t}</summary>`).replace(/<\/section>$/,'</details>'),pays2=p&&!vo.length?`<details class="sosf sosp2"${SO.x?' open':''}><summary>${esc(P?P.n:sosNom(p))}</summary>${pays}</details>`:pays;
 const v=SOS.verifie.split('-').reverse().join('/');
 $('#sosV').innerHTML=`<div class="sosh"><h2 id="sosT">Urgence plongée</h2><button type="button" data-so="x">Fermer</button></div><div class="sosp">
-<p class="doute">Un signe anormal dans les 24 h après une plongée ? Appelle, même en cas de doute.</p>${pays}${inc}<div class="sosn">${nums}</div>
-${sea?`<p><b>En bateau :</b> VHF canal 16 d'abord.${P&&P.mertxt?' '+esc(P.mertxt[0]):''}</p>`:''}${mode}
-<div class="sosz">${lieu}${gestes}${med}${cais}</div>
+${pays2}${inc}<div class="sosn">${nums}</div>
+<p class="doute">Un signe anormal dans les 24 h après une plongée ? Appelle, même en cas de doute.</p>
+${sea?`<p><b>En bateau :</b> VHF canal 16 d'abord.${P&&P.mertxt?' '+esc(P.mertxt[0]):''}</p>`:''}
+<div class="sosz">${lieu}<div>${gestes}${pl1(med)}${pl1(cais)}${mode?`<div class="sosk sosf0">${mode}</div>`:''}</div></div>
 <details class="sosd"><summary>Sources, vérifiées le ${v}</summary><ul>${(u('hmra'),[...used]).map(k=>{const x=SOS.sources[k];return`<li><a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a><small>${esc(x[2])}</small></li>`}).join('')}</ul></details>
 <p class="sosu" style="font-size:14px;color:var(--mute);margin-top:10px">Aide-mémoire. Il ne remplace ni un avis médical ni une formation aux premiers secours. Lisible sans Internet ; appeler demande un réseau téléphonique.</p></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sos]');if(b){e.stopPropagation();sosOpen(b.dataset.sos)}});
@@ -12897,7 +12899,7 @@ function grIdAct(q){const t=norm(q).replace(/[’`]/g,"'").trim();
 if(/\bon a plonge\b|\bvoyages?\b|\bpartir\b/.test(t))return null;
 if(/\b(?:cree\w*|creer|nouve(?:l|au|lle)|lance\w*|forme\w*|monte\w*|fonde\w*) (?:moi )?(?:(?:un|une|mon|ma|notre) )?(?:nouve(?:l|au|lle) )?(?:equipage|groupe)\b/.test(t))return{t:'',f:()=>{grRet=null;jeEqForm()}};
 if(/\b(?:mes|mon|nos|notre) (?:groupes?|equipages?)\b|\b(?:ou sont|voir|montre|ouvre|rejoin\w*) (?:mes |les |un |le )?(?:groupes?|equipages?)\b|^groupes?$/.test(t))return{t:'Voici ta palanquée',f:()=>grOuvre(null)};return null}
-const VER='31/12/2026 (nouvelle adresse)';
+const VER='31/12/2026 (premiers retours)';
 {const v=$('#ver');v.innerHTML=`Version du ${VER} · ${S.length} sites (${S.filter(s=>s.nopin).length} sites SMPE sans repère : ils partent de la base du club).`;
 if('serviceWorker' in navigator&&navigator.serviceWorker.controller){v.insertAdjacentHTML('beforeend',' <button class="pill" type="button" id="upd" style="height:34px;margin-top:8px">Forcer la mise à jour</button><br>Utilisable sans réseau : fiches, recherche, filtres et plan des zones déjà regardées.');
 $('#upd').addEventListener('click',async()=>{if(!await checkNet()){toast('Pas de réseau : mise à jour impossible');return}toast('Mise à jour…');try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>!/^plongee-(?:tuiles|packs)/.test(k)).map(k=>caches.delete(k)))}catch(e){}location.reload()})}}
