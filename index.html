@@ -13017,7 +13017,7 @@ function grIdAct(q){const t=norm(q).replace(/[’`]/g,"'").trim();
 if(/\bon a plonge\b|\bvoyages?\b|\bpartir\b/.test(t))return null;
 if(/\b(?:cree\w*|creer|nouve(?:l|au|lle)|lance\w*|forme\w*|monte\w*|fonde\w*) (?:moi )?(?:(?:un|une|mon|ma|notre) )?(?:nouve(?:l|au|lle) )?(?:equipage|groupe)\b/.test(t))return{t:'',f:()=>{grRet=null;jeEqForm()}};
 if(/\b(?:mes|mon|nos|notre) (?:groupes?|equipages?)\b|\b(?:ou sont|voir|montre|ouvre|rejoin\w*) (?:mes |les |un |le )?(?:groupes?|equipages?)\b|^groupes?$/.test(t))return{t:'Voici ta palanquée',f:()=>grOuvre(null)};return null}
-const VER='01/01/2027 (premier geste pour protéger les eaux)';
+const VER='01/01/2027 (le bouton Voir la carte ouvre bien la carte)';
 {const v=$('#ver');v.innerHTML=`Version du ${VER} · ${S.length} sites (${S.filter(s=>s.nopin).length} sites SMPE sans repère : ils partent de la base du club).`;
 if('serviceWorker' in navigator&&navigator.serviceWorker.controller){v.insertAdjacentHTML('beforeend',' <button class="pill" type="button" id="upd" style="height:34px;margin-top:8px">Forcer la mise à jour</button><br>Utilisable sans réseau : fiches, recherche, filtres et plan des zones déjà regardées.');
 $('#upd').addEventListener('click',async()=>{if(!await checkNet()){toast('Pas de réseau : mise à jour impossible');return}toast('Mise à jour…');try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>!/^plongee-(?:tuiles|packs)/.test(k)).map(k=>caches.delete(k)))}catch(e){}location.reload()})}}
@@ -13413,7 +13413,7 @@ function bvn(){if(ls('bienvenue','')||location.hash.length>1)return;ss('bienvenu
 let BV=null;
 function bvOuvre(){if($('#bvn'))return;BV={res:[],n:0};document.body.insertAdjacentHTML('beforeend','<dialog id="bvn" aria-labelledby="bvT"></dialog>');const d=$('#bvn');d.addEventListener('close',e=>{const g=$('#cga');if(!g)return;e.stopImmediatePropagation();d.showModal();if(g.open)g.close()});
 d.addEventListener('click',e=>{if(!['un','ou'].includes(d.dataset.e)&&dlHors(e,d)){d.close();return}const b=e.target.closest('[data-bv]');if(!b)return;const a=b.dataset.bv,k=+b.dataset.k;
-if(a==='ou')bvOu();else if(a==='jeu'){d.close();if(JE.off)jeVoir(1);ongJeu()}else if(a==='dis')jeDis([$('#bvT'),...d.querySelectorAll('.bvpr,.bvdx button,.bvli,.bvs,.bvw')],0,b);else if(a==='passe')bvFin();else if(a==='rec'){d.close();bakPick()}else if(a==='fin')d.close();else if(a==='visite'){d.close();viDebut()}else if(a==='go')bvCherche();
+if(a==='ou')bvOu();else if(a==='jeu'){d.close();if(JE.off)jeVoir(1);ongJeu()}else if(a==='dis')jeDis([$('#bvT'),...d.querySelectorAll('.bvpr,.bvdx button,.bvli,.bvs,.bvw')],0,b);else if(a==='passe')bvFin();else if(a==='rec'){d.close();bakPick()}else if(a==='fin'){d.close();ongSites()}else if(a==='visite'){d.close();viDebut()}else if(a==='go')bvCherche();
 else if(a==='v'){const c=CITIES[k];bvPose({n:c[0],f:'',la:c[1],lo:c[2]})}else if(a==='r')bvPose(BV.res[k]);
 else if(a==='me'){bvMot('Recherche de ta position…');locate(ok=>{if(!BV||d.dataset.e!=='ou')return;if(ok){setOri('me');bvIdees({n:'ta position',me:1,la:ME[0],lo:ME[1]})}else bvMot('Position indisponible : écris plutôt ta ville.')},true)}
 else if(a==='site'){d.close();open(k,false)}});
