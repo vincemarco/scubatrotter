@@ -1839,8 +1839,8 @@ const S=[
 {n:'Zeelandbrug',l:'Oosterschelde, Zélande (NL)',g:'nl',la:51.6292,lo:3.9133,d:'21 m',s:[],no:"Site classique de l'Oosterschelde. Courants forts : plonger à l'étale. Entrée côté Zierikzee (Straalweg), parking sur les places marquées. Interdictions temporaires de plonger pendant les travaux et inspections du pont (plusieurs en 2026) : vérifier avant d'y aller. Pas de plongée pendant la pêche aux moules sur le site. Accès du bord.",q:'Zeelandbrug duikstek'},
 {n:'Bergse Diepsluis',l:'Oosterschelde, Zélande (NL)',g:'nl',la:51.5167,lo:4.1727,d:'19 m',s:[],no:"Presque sans courant : bon site pour débuter en mer. Seiches au printemps. Banc de sable peu profond : à marée basse, il ne reste qu'environ 1 m d'eau à l'entrée. Accès du bord.",q:'Bergse Diepsluis'},
 {n:'Gorishoek',l:'Tholen, Zélande (NL)',g:'nl',la:51.5253,lo:4.0765,d:'40 m',s:[],no:"Oosterschelde, courants : plonger à l'étale. Site difficile (Gorishoek de Blokken), réservé aux plongeurs très expérimentés en courant : courant très fort, surtout en vives-eaux. Du bord seulement à marée basse, après 400 m de marche sur l'estran. Jamais de remontée libre : parachute de palier obligatoire (navigation). Blocs de tourbe instables.",q:'Gorishoek duikstek'},
-{n:'Den Osse',l:'Grevelingen, Zélande (NL)',g:'nl',la:51.7442,lo:3.8873,d:'jusqu\'à 30 m',s:[],no:"Lac salé, sans marée. Depuis le port, le fond plonge à environ 100 m du bord ; au-delà, chenal de navigation interdit à la plongée. Accès du bord.",q:'Den Osse duikstek'},
-{n:'Scharendijke',l:'Grevelingen, Zélande (NL)',g:'nl',la:51.7393,lo:3.8444,s:[],no:"Lac salé, plusieurs centres de plongée au village. Parking payant en saison au port. Rester hors du chenal balisé, pavillon de plongée. Épave Le Serpent : plongée seulement avec autorisation de Rijkswaterstaat. Accès du bord.",q:'Scharendijke duiken'},
+{n:'Den Osse',l:'Grevelingen, Zélande (NL)',g:'nl',la:51.7442,lo:3.8873,d:'jusqu\'à 30 m',s:[],no:"Bras de mer fermé, sans marée. Depuis le port, le fond plonge à environ 100 m du bord ; au-delà, chenal de navigation interdit à la plongée. Accès du bord.",q:'Den Osse duikstek'},
+{n:'Scharendijke',l:'Grevelingen, Zélande (NL)',g:'nl',la:51.7393,lo:3.8444,s:[],no:"Bras de mer fermé, plusieurs centres de plongée au village. Parking payant en saison au port. Rester hors du chenal balisé, pavillon de plongée. Épave Le Serpent : plongée seulement avec autorisation de Rijkswaterstaat. Accès du bord.",q:'Scharendijke duiken'},
 {n:'Dreischor',l:'Grevelingen, Zélande (NL)',g:'nl',la:51.7112,lo:3.9954,d:'10-15 m',s:[],no:"Frans Kokrif : récif artificiel de reef balls et restes d'anciennes digues vers 10 m, entrée par une jetée. Plongée facile, homards, poissons plats et anguilles en été. Zone de pêche : attention aux filets. Accès du bord.",q:'Dreischor duikstek'},
 {n:'Vinkeveense Plassen',l:'Vinkeveen, Utrecht (NL)',g:'nl',la:52.210,lo:4.930,s:[],no:"Eau douce, tous niveaux. Sept sites autour des îles. À l'île 4 (Zandeiland 4), un bus entier immergé : autorisation à demander chez AIR Diving, à côté de l'entrée.",q:'Vinkeveense Plassen duiken'},
 {n:'Oostvoornse Meer',l:'Oostvoorne, Hollande-Méridionale (NL)',g:'nl',la:51.9269,lo:4.0806,d:'jusqu\'à 40 m (objets entre 2 et 20 m)',s:[],no:"Lac d'eau salée avec quatre sites (les « Slag ») : récif artificiel, morceaux d'épaves, bennes. Algues bleues possibles en été ; meilleure visibilité en automne et en hiver. Accès du bord.",q:'Oostvoornse Meer duiken'},
@@ -7356,9 +7356,9 @@ base:'<path d="M6 21V4M6 4h11l-2.5 4L17 12H6"/>'};
 const TYC={carriere:'#795548',lac:'#0288d1',mine:'#37474f',grotte:'#ad1457',epave:'#e65100',roche:'#00897b',zone:'#3949ab',riviere:'#00acc1',fosse:'#8e24aa',base:'#c62828'};
 for(const k in TYC)TYC[k]=`var(--ty-${k});--ci:var(--ti-${k},#fff)`;
 const tyIc=(k,w)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TYI[k]}</svg>`;
-S.forEach(s=>{s.ty=typeOf(s);if(s.ty==='lac'&&/eau salée|lac salé|Grevelingen/i.test(s.no+s.l))s.sal=1});
-// Lac salé (Grevelingen, Veerse Meer, Oostvoornse Meer) : même type et même filtre, mais le nom affiché le dit.
-const tyN=s=>s.sal?'Lac salé':TYPES[s.ty];
+S.forEach(s=>{s.ty=typeOf(s);if(s.ty==='lac'&&/\(NL\)/.test(s.l)&&/eau salée|Grevelingen/i.test(s.no+s.l))s.sal=1});
+// Anciens bras de mer fermés par des digues (Grevelingen, Veerse Meer, Oostvoornse Meer) : type et filtre « Lac », mais le nom affiché le dit.
+const tyN=s=>s.sal?'Bras de mer fermé':TYPES[s.ty];
 const RMAP={DK:'DK',S:'SE',N:'NO',FIN:'FI',PL:'PL',B:'BE',L:'BE',NL:'NL',D:'DE',A:'AT',CH:'CH',I:'IT',E:'ES',P:'PT',MT:'MT',HR:'BAL',SLO:'BAL',MNE:'BAL',AL:'BAL',GR:'GR',CY:'CYT',TR:'CYT',MC:'FRM',H:'HU',EST:'EE',GB:'UK',GBJ:'UK',GBG:'UK',IRL:'IE',SK:'SK',LV:'LV',LT:'LT',BG:'BAL',RO:'BAL',SRB:'BAL',BIH:'BAL',NMK:'BAL',RKS:'BAL',CZ:'CZ',IS:'IS',FO:'IS',GBM:'UK'};
 S.forEach(s=>{s.g0=s.g;s.sea=SEA.has(s.g)||s.g==='sm'||s.g==='nl'&&/Oosterschelde|Grevelingen|^Gorishoek/.test(s.n+' '+s.l);s.ovh=s.g==='ov';const m=s.l.match(/\(([^()]+)\)\s*$/);const c=m?m[1]:'';
 let r=RMAP[c];if(c==='F')r=['sm','no','gl','at'].includes(s.g)?'FRN':(s.g==='fr'||/port-miou|bestouan/i.test(s.n))?'FRM':'FRI';if(!r&&/D \/ A \/ CH/.test(s.l))r='DE';s.g=r||'BE'});
@@ -10222,7 +10222,7 @@ MTV='GLOBAL_ANALYSISFORECAST_WAV_001_027/cmems_mod_glo_wav_anfc_0.083deg_PT3H-i_
 MTP=[['Matin',6,12],['Après-midi',12,18],['Soir',18,22]];
 let mtJ='',mtC=ecLit(MTK,{});const mtEn={};
 const mtGet=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);try{return await fetch(u,{signal:c.signal})}finally{clearTimeout(t)}};
-const mtMer=s=>idSal(s)&&!/Zélande|Grevelingen|Oosterschelde|Oostvoornse|Veerse|fjord|lagune|étang|\bloch\b|\blough\b/i.test(s.n+' '+s.l)&&!/lac salé|dans (?:le|un) port\b/i.test(s.no||'');
+const mtMer=s=>!s.sal&&idSal(s)&&!/Zélande|Grevelingen|Oosterschelde|Oostvoornse|Veerse|fjord|lagune|étang|\bloch\b|\blough\b/i.test(s.n+' '+s.l)&&!/lac salé|dans (?:le|un) port\b/i.test(s.no||'');
 const mtBon=x=>x&&x.v===1&&Array.isArray(x.h)&&x.h.length;
 const mtSauve=()=>{const l=Object.entries(mtC).sort((a,b)=>b[1].at-a[1].at).slice(0,15);mtC=Object.fromEntries(l);try{localStorage.setItem(MTK,JSON.stringify(mtC))}catch(e){}};
 // Valeur de la mer au point donné : {v,la,lo}, v = null sur la terre
@@ -13035,7 +13035,7 @@ function grIdAct(q){const t=norm(q).replace(/[’`]/g,"'").trim();
 if(/\bon a plonge\b|\bvoyages?\b|\bpartir\b/.test(t))return null;
 if(/\b(?:cree\w*|creer|nouve(?:l|au|lle)|lance\w*|forme\w*|monte\w*|fonde\w*) (?:moi )?(?:(?:un|une|mon|ma|notre) )?(?:nouve(?:l|au|lle) )?(?:equipage|groupe)\b/.test(t))return{t:'',f:()=>{grRet=null;jeEqForm()}};
 if(/\b(?:mes|mon|nos|notre) (?:groupes?|equipages?)\b|\b(?:ou sont|voir|montre|ouvre|rejoin\w*) (?:mes |les |un |le )?(?:groupes?|equipages?)\b|^groupes?$/.test(t))return{t:'Voici ta palanquée',f:()=>grOuvre(null)};return null}
-const VER='02/01/2027 (fiches belges, du Lot et de Zélande corrigées)';
+const VER='02/01/2027 (Den Osse et la Zélande au bord de l’eau)';
 {const v=$('#ver');v.innerHTML=`Version du ${LGI==='fr'?VER:VER.split(' ')[0]} · ${S.length} sites (${S.filter(s=>s.nopin).length} sites SMPE sans repère : ils partent de la base du club).`;
 if('serviceWorker' in navigator&&navigator.serviceWorker.controller){v.insertAdjacentHTML('beforeend',' <button class="pill" type="button" id="upd" style="height:34px;margin-top:8px">Forcer la mise à jour</button><br>Utilisable sans réseau : fiches, recherche, filtres et plan des zones déjà regardées.');
 $('#upd').addEventListener('click',async()=>{if(!await checkNet()){toast('Pas de réseau : mise à jour impossible');return}toast('Mise à jour…');try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>!/^plongee-(?:tuiles|packs)/.test(k)).map(k=>caches.delete(k)))}catch(e){}location.reload()})}}
