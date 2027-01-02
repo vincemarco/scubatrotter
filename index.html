@@ -13028,7 +13028,7 @@ function grIdAct(q){const t=norm(q).replace(/[’`]/g,"'").trim();
 if(/\bon a plonge\b|\bvoyages?\b|\bpartir\b/.test(t))return null;
 if(/\b(?:cree\w*|creer|nouve(?:l|au|lle)|lance\w*|forme\w*|monte\w*|fonde\w*) (?:moi )?(?:(?:un|une|mon|ma|notre) )?(?:nouve(?:l|au|lle) )?(?:equipage|groupe)\b/.test(t))return{t:'',f:()=>{grRet=null;jeEqForm()}};
 if(/\b(?:mes|mon|nos|notre) (?:groupes?|equipages?)\b|\b(?:ou sont|voir|montre|ouvre|rejoin\w*) (?:mes |les |un |le )?(?:groupes?|equipages?)\b|^groupes?$/.test(t))return{t:'Voici ta palanquée',f:()=>grOuvre(null)};return null}
-const VER='01/01/2027 (fiches italiennes lues avec la voix choisie)';
+const VER='02/01/2027 (quiz : esturgeon traduit)';
 {const v=$('#ver');v.innerHTML=`Version du ${LGI==='fr'?VER:VER.split(' ')[0]} · ${S.length} sites (${S.filter(s=>s.nopin).length} sites SMPE sans repère : ils partent de la base du club).`;
 if('serviceWorker' in navigator&&navigator.serviceWorker.controller){v.insertAdjacentHTML('beforeend',' <button class="pill" type="button" id="upd" style="height:34px;margin-top:8px">Forcer la mise à jour</button><br>Utilisable sans réseau : fiches, recherche, filtres et plan des zones déjà regardées.');
 $('#upd').addEventListener('click',async()=>{if(!await checkNet()){toast('Pas de réseau : mise à jour impossible');return}toast('Mise à jour…');try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>!/^plongee-(?:tuiles|packs)/.test(k)).map(k=>caches.delete(k)))}catch(e){}location.reload()})}}
@@ -17310,7 +17310,7 @@ const spPar=(a,b)=>a!==b&&[a,b].every(e=>e.la.startsWith('Acipenser')),spNw=e=>O
 const jeVois=e=>SP.filter(x=>x===e||Object.keys(x.n).some(w=>spNw(e)[w]));
 const jeMkE=(e,ni,n,all,la)=>{const m=jeMem('q:'+e.la),p=m?m[1]:-1;if(p<0&&n===1&&JEYE[e.la])return{k:'q:z:'+e.la,ni,dec:1,q:`Voici : ${e.c}`,fo:'Touche son œil',im:e,zo:JEYE[e.la],ex:SPT[e.la],re:e.c};
 if(p>=3)return{k:'q:y:'+e.la,ni:3,sa:1,q:'Qui est-ce ?',im:e,ch:jeChN(e,jeVois(e),3),ex:SPT[e.la],re:e.c};la=la&&p<2;n=Math.floor(n);const d=p>=2;
-return{k:'q:'+e.la,ni,q:la?'Quel est son nom scientifique ?':'Qui est-ce ?',im:e,ch:jeChN(e,d?jeVois(e):all,d?3:n,la),ind:la?e.c:null,ex:(la?e.la+'. ':'')+SPT[e.la],re:e.c}};
+return{k:'q:'+e.la,ni,q:la?'Quel est son nom scientifique ?':'Qui est-ce ?',im:e,ch:jeChN(e,d?jeVois(e):all,d?3:n,la),ind:la?e.c:null,ex:la?e.la+'. '+(e.la.includes(' ')?SPT[e.la]:tr(SPT[e.la])):SPT[e.la],re:e.c}};
 // Nom écrit ou dicté : 1 juste, 2 presque (plusieurs espèces possibles), 0 faux. Fautes, accents, articles et nom raccourci acceptés
 const jeLev=(a,b)=>{let p=[...b].map((_,i)=>i+1);p.unshift(0);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]};
 const jeNmN=t=>norm(t||'').replace(/œ/g,'oe').replace(/[^\p{L}\d]+/gu,' ').trim();
