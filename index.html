@@ -7399,8 +7399,9 @@ map.setView(HM?[HM.la,HM.lo]:[50.4,4.6],8);
 map.createPane('landP').style.zIndex=200;map.createPane('tileP').style.zIndex=250;
 // Fond détaillé (eaux en bleu : lacs, carrières, rivières) à partir du zoom régional, ou vue satellite.
 const DK=matchMedia('(prefers-color-scheme: dark)');
-// Fonds sans clé d'accès. Langue des noms : français (OSM France), noms locaux (OSM), anglais ou langue de l'app (OpenFreeMap).
-const PLAN={fr:{u:'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',z:19,a:'© contributeurs OpenStreetMap · fond OSM France'},loc:{u:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',z:19,a:'© contributeurs OpenStreetMap'},lgi:{v:1,a:'© OpenFreeMap · © OpenMapTiles · © contributeurs OpenStreetMap'},en:{v:1,lg:'en',a:'© OpenFreeMap · © OpenMapTiles · © contributeurs OpenStreetMap'}};
+// Fonds sans clé d'accès. Noms en français, en anglais, locaux ou dans la langue de l'app : OpenFreeMap, sans tentes de camping.
+// « frs » et « locs » : images OSM, seulement en secours si le téléphone ne sait pas dessiner la carte.
+const PLAN={fr:{v:1,lg:'fr',a:'© OpenFreeMap · © OpenMapTiles · © contributeurs OpenStreetMap'},frs:{u:'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',z:19,a:'© contributeurs OpenStreetMap · fond OSM France'},loc:{v:1,lg:'loc',a:'© OpenFreeMap · © OpenMapTiles · © contributeurs OpenStreetMap'},locs:{u:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',z:19,a:'© contributeurs OpenStreetMap'},lgi:{v:1,a:'© OpenFreeMap · © OpenMapTiles · © contributeurs OpenStreetMap'},en:{v:1,lg:'en',a:'© OpenFreeMap · © OpenMapTiles · © contributeurs OpenStreetMap'}};
 let OFF=!navigator.onLine,noTiles=false;
 // Vrai test du réseau : navigator.onLine reste vrai avec un wifi ou un signal qui ne passe pas.
 async function netOk(){if(!navigator.onLine)return false;if(!document.querySelector('link[rel=manifest]'))return true;
@@ -7413,7 +7414,7 @@ async function checkNet(){const ok=await netOk();setOff(!ok);return ok}
 addEventListener('offline',()=>setOff(true));addEventListener('online',checkNet);
 const tilesCls=()=>document.body.classList.toggle('tiles',FOND!=='sat'&&map.getZoom()>=6&&!noTiles);map.on('zoomend',()=>tilesCls());
 const ls=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},ss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let FOND=ls('fond','plan'),LANG=ls('lang',{fr:'fr',en:'en'}[LGI]||'lgi');if(!PLAN[LANG]||LANG==='lgi'&&/fr|en/.test(LGI))LANG=LGI==='en'?'en':'fr';let planK=LANG,fondL=null;
+let FOND=ls('fond','plan'),LANG=ls('lang',{fr:'fr',en:'en'}[LGI]||'lgi');if(!PLAN[LANG]||PLAN[LANG].u||LANG==='lgi'&&/fr|en/.test(LGI))LANG=LGI==='en'?'en':'fr';let planK=LANG,fondL=null;
 // Fond de carte du mode daltonien : chaque image est recolorée une fois à l'arrivée (mêmes adresses, même cache hors ligne).
 // Verts plus sombres et plus froids, rouges vers l'orange, eau en bleu franc ; les gris ne changent pas. Valeurs calculées par maquette-modes-visuels/daltonien/mat2.py.
 function daltTile(c,i){const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0,c.width,c.height);const m=g.getImageData(0,0,c.width,c.height),d=m.data;
@@ -7425,7 +7426,7 @@ i.onload=()=>{try{daltTile(c,i)}catch(e){}c.complete=true;done(null,c)};i.onerro
 // Fond vectoriel : outil et style chargés à la demande. Sans WebGL ou en cas d'échec, retour au fond d'images avec les noms locaux.
 let cvP=null;const cvJs=u=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ko;document.head.append(s)});
 const cvPret=()=>cvP||=(async()=>{await cvJs('vendor/maplibre-gl.js');await cvJs('vendor/leaflet-maplibre-gl.js');await cvJs('vendor/carte-langue.js')})().catch(e=>{cvP=null;throw e});
-async function fondLangue(P){const G=L.layerGroup();G.cv=1;fondL=G;G.addTo(map);const rate=async()=>{if(fondL!==G)return;const ok=await checkNet();if(fondL!==G)return;if(!ok){G.vOk=0;calcNT();return}try{map.removeLayer(G)}catch(e){}document.querySelectorAll('.leaflet-gl-layer').forEach(x=>x.remove());fondL=null;planK='loc';setFond('plan')};
+async function fondLangue(P){const G=L.layerGroup();G.cv=1;fondL=G;G.addTo(map);const rate=async()=>{if(fondL!==G)return;const ok=await checkNet();if(fondL!==G)return;if(!ok){G.vOk=0;calcNT();return}try{map.removeLayer(G)}catch(e){}document.querySelectorAll('.leaflet-gl-layer').forEach(x=>x.remove());fondL=null;planK=planK==='fr'?'frs':'locs';setFond('plan')};
 try{if(!document.createElement('canvas').getContext('webgl2'))throw 0;await cvPret();const s=await cvStyle(P.lg||LGI,MOD.coul==='dalt');if(fondL!==G)return;const c=cvFond(s,{attribution:P.a});c.getAttribution=()=>P.a;G.addLayer(c);const g=c.getMaplibreMap();let er=0;g.on('load',()=>{G.vOk=1;calcNT()});g.on('error',()=>{if(++er===6&&!OFF)rate()});g.on('sourcedata',()=>{er=0})}catch(e){rate()}}
 // Vue satellite : Esri, avec la clé publique de l'app (ArcGIS Location Platform, limitée aux fonds de carte, paiement à l'usage désactivé). Clé valable jusqu'au 26/12/2027.
 // Nouvelle adresse de l'app : l'ajouter d'abord aux référents de la clé. Jamais de cache hors ligne pour ces images (conditions d'Esri).
@@ -7448,7 +7449,7 @@ if(f!=='sat'&&P.v){fondLangue(P);tilesCls();document.body.classList.remove('sat'
 fondL=f==='sat'?satFond()
 :L.tileLayer(P.u,{pane:'tileP',minZoom:6,maxZoom:19,maxNativeZoom:P.z,attribution:P.a,...(P.u.includes('openstreetmap')?{crossOrigin:'anonymous'}:{})});
 if(f!=='sat'&&MOD.coul==='dalt')daltFond(fondL);const FL=fondL;FL.on('load',calcNT);
-if(f!=='sat'){let er=0,busy=false;FL.on('tileerror',async()=>{if(OFF||busy)return;if(++er>=4){busy=true;const ok=await checkNet();busy=false;er=0;if(!ok||FL!==fondL)return;const ord=[LANG,'loc','fr'].filter((k,i,a)=>a.indexOf(k)===i);const nx=ord[ord.indexOf(planK)+1];if(nx){planK=nx;setFond('plan')}}})}
+if(f!=='sat'){let er=0,busy=false;FL.on('tileerror',async()=>{if(OFF||busy)return;if(++er>=4){busy=true;const ok=await checkNet();busy=false;er=0;if(!ok||FL!==fondL)return;const ord=(LANG==='fr'?['fr','frs','locs']:[LANG,'locs','frs']).filter((k,i,a)=>a.indexOf(k)===i);const nx=ord[ord.indexOf(planK)+1];if(nx){planK=nx;setFond('plan')}}})}
 fondL.addTo(map);tilesCls();document.body.classList.toggle('sat',f==='sat');offUI();syncFondM()}
 function setLang(l){LANG=l;planK=l;ss('lang',l);if(FOND!=='sat')setFond('plan');else syncFondM()}
 function syncFondM(){const m=document.getElementById('fondM');if(!m)return;m.querySelectorAll('button[data-fo]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fo===FOND));m.querySelectorAll('button[data-la]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.la===LANG));const b=document.getElementById('vSat');if(b)b.classList.toggle('on',FOND==='sat');const v=document.getElementById('vFo');if(v){const s=FOND==='sat';v.lastElementChild.textContent=s?'Plan':'Satellite';v.setAttribute('aria-label',s?'Fond de carte : plan':'Fond de carte : satellite')}}

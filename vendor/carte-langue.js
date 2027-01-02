@@ -1,6 +1,6 @@
 /* Fond de carte dont les noms suivent la langue de l'app (OpenFreeMap, données OpenStreetMap, sans clé). Chargé seulement si la langue le demande.
    window.cvStyle(langue, daltonien) : prépare le style. window.cvFond(style, options) : couche Leaflet. */
-{const nom=l=>l==='sr'?['coalesce',['get','name:sr-Latn'],['get','name:hr'],['get','name:latin'],['get','name']]:['coalesce',['get','name:'+l],['get','name:latin'],['get','name']];
+{const nom=l=>l==='loc'?['get','name']:l==='sr'?['coalesce',['get','name:sr-Latn'],['get','name:hr'],['get','name:latin'],['get','name']]:['coalesce',['get','name:'+l],['get','name:latin'],['get','name']];
 // Même correction de couleurs que daltTile pour le mode daltonien
 const pin=document.createElement('canvas').getContext('2d');
 const cou=(s,f)=>{pin.fillStyle='#010203';pin.fillStyle=s;const c=pin.fillStyle;if(c==='#010203')return s;let r,v,b,a=1;if(c[0]==='#'){r=parseInt(c.slice(1,3),16);v=parseInt(c.slice(3,5),16);b=parseInt(c.slice(5,7),16)}else[r,v,b,a=1]=c.match(/[\d.]+/g).map(Number);return'rgba('+f(r,v,b).map(x=>Math.max(0,Math.min(255,Math.round(x)))).join()+','+a+')'};
@@ -8,7 +8,8 @@ const dal=(r,v,b)=>{if(v>r&&v>b){const V=v-Math.max(r,b);return dal2(r-.61*V,v-V
 const tout=(x,f)=>typeof x==='string'?(/^(#|rgb|hsl)/.test(x)||/^[a-z]+$/.test(x)&&x!=='zoom'&&x!=='get'?cou(x,f):x):Array.isArray(x)?x.map(y=>tout(y,f)):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).map(([k,v])=>[k,tout(v,f)])):x;
 window.cvStyle=async(l,d)=>{const r=await fetch('https://tiles.openfreemap.org/styles/bright');if(!r.ok)throw Error('style');const s=await r.json();
 s.layers=s.layers.filter(c=>c.source!=='ne2_shaded'&&!/^poi_r(7|20)$/.test(c.id)&&!/building-3d/.test(c.id));delete s.sources.ne2_shaded;
-for(const c of s.layers){const t=c.layout&&c.layout['text-field'];if(t&&/name/.test(JSON.stringify(t)))c.layout['text-field']=nom(l);
+// Ni tentes de camping, ni hôtels, ni arrêts de bus : ils se confondent avec les repères de plongée ou les cachent
+for(const c of s.layers){if(c.id==='poi_r1')c.filter=['all',c.filter,['match',['get','class'],['campsite','lodging'],false,true]];if(c.id==='poi_transit')c.filter=['match',['get','class'],['airport','rail'],true,false];const t=c.layout&&c.layout['text-field'];if(t&&/name/.test(JSON.stringify(t)))c.layout['text-field']=nom(l);
 if(d&&c.paint)for(const k in c.paint)if(/color/.test(k))c.paint[k]=tout(c.paint[k],dal)}
 return s};
 window.cvFond=(s,o)=>L.maplibreGL({style:s,pane:'tileP',padding:.1,fadeDuration:150,attributionControl:{customAttribution:o.attribution},...o})}

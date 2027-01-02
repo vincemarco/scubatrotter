@@ -3,7 +3,7 @@ const V='plongee-v377';
 const TUILES='plongee-tuiles-1',TMAX=600,TAGE=7*864e5;
 // Voix enregistrée (dépôts voix-1 à voix-3) : d'abord les packs choisis par la personne (jamais raccourcis), sinon les 800 dernières phrases écoutées, environ 7 Mo
 const PACKS='plongee-packs-1',SONS='plongee-sons-2',SMAX=800,VOIX=/^https:\/\/vincemarco\.github\.io\/voix-\d\/.+(?:\.mp3|\/demander\/index\.json)$/;
-const FILES=['index.html','eu.json','pays.json','manifest.webmanifest','vendor/leaflet.js','vendor/leaflet.css','vendor/leaflet.markercluster.js','vendor/MarkerCluster.css','icons/da-192.png','icons/logo-rond.png','icons/da-512.png','icons/da-32.png','icons/da-16.png','icons/apple-touch-icon.png','fonts/overpass-latin-400-normal.woff2','fonts/overpass-latin-600-normal.woff2','fonts/overpass-latin-800-normal.woff2','fonts/overpass-latin-ext-400-normal.woff2','fonts/overpass-latin-ext-600-normal.woff2','fonts/overpass-latin-ext-800-normal.woff2'];
+const FILES=['index.html','eu.json','pays.json','manifest.webmanifest','vendor/leaflet.js','vendor/leaflet.css','vendor/leaflet.markercluster.js','vendor/MarkerCluster.css','vendor/maplibre-gl.js','vendor/leaflet-maplibre-gl.js','vendor/carte-langue.js','icons/da-192.png','icons/logo-rond.png','icons/da-512.png','icons/da-32.png','icons/da-16.png','icons/apple-touch-icon.png','fonts/overpass-latin-400-normal.woff2','fonts/overpass-latin-600-normal.woff2','fonts/overpass-latin-800-normal.woff2','fonts/overpass-latin-ext-400-normal.woff2','fonts/overpass-latin-ext-600-normal.woff2','fonts/overpass-latin-ext-800-normal.woff2'];
 const FRESH=/(\/|index\.html|eu\.json|langues\/[\w-]+\.js)$/;
 // Seulement OpenStreetMap, et seulement les tuiles affichées (pas de téléchargement en masse). Les conditions d'Esri excluent l'usage hors ligne.
 // Fond vectoriel OpenFreeMap : cache à part, limité aux 200 derniers éléments affichés
@@ -35,7 +35,8 @@ async function fixe(e){
   if(!hit)return net;
   e.waitUntil(net.catch(()=>{}));return hit;
 }
-async function trim(c,n){const k=await c.keys();await Promise.all(k.slice(0,Math.max(0,k.length-n)).map(x=>c.delete(x)))}
+// Le style, les lettres et les dessins de la carte ne sont jamais retirés : sans eux, rien ne s'affiche hors ligne
+async function trim(c,n){const k=(await c.keys()).filter(x=>!/openfreemap\.org\/(styles|fonts|sprites|planet$)/.test(x.url));await Promise.all(k.slice(0,Math.max(0,k.length-n)).map(x=>c.delete(x)))}
 async function tuile(e){
   const ve=vect(new URL(e.request.url)),c=await caches.open(ve?VECT:TUILES),url=e.request.url,hit=await c.match(url);
   if(hit&&Date.now()-hit.headers.get('x-date')<TAGE)return hit;
