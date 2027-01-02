@@ -59,7 +59,6 @@ return null}
 window.trMq=new Set();
 // Phrases des fiches, chargées après l'app
 window.trPlus=o=>{Object.assign(D,o);memo.clear();const e=document.getElementById('detv');if(e){voir(e);NOTE()}};
-window.trSit=t=>t;
 function tr(t){if(typeof t!=='string'||!/[a-zà-ÿ]{2}|\d à \d/i.test(t))return t;let r=memo.get(t);if(r!==undefined)return r;if(L==='en'&&!/[a-zà-ÿ]{3}/i.test(t)&&/\d,\d/.test(t))return t.replace(/(\d),(\d)/g,'$1.$2');
 const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(t),c=m[2].replace(/[ \t\n\u00a0\u202f]+/g,' ').replace(/’/g,"'");let x=une(c);
 if(x===null&&/\n/.test(m[2])){let ok=0;x=m[2].split('\n').map(l=>{const y=une(l.trim());if(y!==null)ok++;return y??l}).join('\n');if(!ok)x=null}
