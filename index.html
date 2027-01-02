@@ -8066,7 +8066,9 @@ const AUT={parking:'Parking',toilets:'Toilettes',shower:'Douche',drinking_water:
 let auD=null,auP=null;const auOpen=new Set();
 const auLoad=()=>auP||(auP=fetch('autour.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>auD=j).catch(e=>{auP=null;throw e}));
 // Chargé d'avance, une fois l'app affichée, pour être lisible hors ligne (le service worker le garde). Pas en mode économie de données.
-addEventListener('load',()=>setTimeout(()=>{const n=navigator;if(n.onLine&&n.serviceWorker&&n.serviceWorker.controller&&!(n.connection&&n.connection.saveData))auLoad().catch(()=>{})},5000));
+addEventListener('load',()=>setTimeout(()=>{const n=navigator;if(n.onLine&&n.serviceWorker&&n.serviceWorker.controller&&!(n.connection&&n.connection.saveData))auLoad().catch(()=>{}).then(spGarde)},5000));
+// Photos des espèces (environ 6 Mo, une seule fois), une par une, pour reconnaître et jouer sans réseau
+async function spGarde(){if(!('caches' in window))return;for(const e of SP){if(OFF)return;try{if(!await caches.match(e.im))await(await fetch(e.im)).blob()}catch(x){return}}}
 // Où dormir, où manger : deux cases toujours visibles ; la liste s'ouvre juste dessous
 const DGM=[['n','Où dormir','lit','hébergement'],['m','Où manger','repas','restaurant']];let domO='',domS=-1;
 const auKm=d=>d<1?Math.max(50,Math.round(d*20)*50)+' m':fr(d)+' km';

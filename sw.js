@@ -3,7 +3,7 @@ const V='plongee-v373';
 const TUILES='plongee-tuiles-1',TMAX=600,TAGE=7*864e5;
 // Voix enregistrée (dépôts voix-1 à voix-3) : d'abord les packs choisis par la personne (jamais raccourcis), sinon les 800 dernières phrases écoutées, environ 7 Mo
 const PACKS='plongee-packs-1',SONS='plongee-sons-2',SMAX=800,VOIX=/^https:\/\/vincemarco\.github\.io\/voix-\d\/.+(?:\.mp3|\/demander\/index\.json)$/;
-const FILES=['index.html','eu.json','pays.json','manifest.webmanifest','vendor/leaflet.js','vendor/leaflet.css','vendor/leaflet.markercluster.js','vendor/MarkerCluster.css','icons/da-192.png','icons/logo-rond.png','icons/da-512.png','icons/da-32.png','icons/da-16.png','icons/apple-touch-icon.png','fonts/overpass-latin-400-normal.woff2','fonts/overpass-latin-600-normal.woff2','fonts/overpass-latin-800-normal.woff2','fonts/overpass-latin-ext-400-normal.woff2','fonts/overpass-latin-ext-600-normal.woff2','fonts/overpass-latin-ext-800-normal.woff2'];
+const FILES=['index.html','eu.json','pays.json','marees.json','vendor/marees.js','manifest.webmanifest','vendor/leaflet.js','vendor/leaflet.css','vendor/leaflet.markercluster.js','vendor/MarkerCluster.css','icons/da-192.png','icons/logo-rond.png','icons/da-512.png','icons/da-32.png','icons/da-16.png','icons/apple-touch-icon.png','fonts/overpass-latin-400-normal.woff2','fonts/overpass-latin-600-normal.woff2','fonts/overpass-latin-800-normal.woff2','fonts/overpass-latin-ext-400-normal.woff2','fonts/overpass-latin-ext-600-normal.woff2','fonts/overpass-latin-ext-800-normal.woff2'];
 const FRESH=/(\/|index\.html|eu\.json|langues\/[\w-]+\.js)$/;
 // Seulement OpenStreetMap, et seulement les tuiles affichées (pas de téléchargement en masse). Les conditions d'Esri excluent l'usage hors ligne.
 // Fond vectoriel OpenFreeMap : cache à part, limité aux 200 derniers éléments affichés
@@ -17,7 +17,12 @@ const refaits=async()=>{const B='https://vincemarco.github.io/voix-1/fr/',R=awai
   if(!(j.n>n))return;const p=await caches.open(PACKS),c=await caches.open(SONS);let ko=0;
   for(const k of j.k){const u=B+k;await c.delete(u);if(await p.match(u))await fetch(u,{cache:'reload'}).then(r=>r.ok?p.put(u,r):ko++).catch(()=>ko++)}
   if(!ko)await R.put('/refaits',new Response(String(j.n)))};
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
+// Ce que la personne a déjà chargé (photos d'espèces, adresses, gares, idées, sons, moteur de carte) suit d'une version à l'autre ; fixe() le rafraîchit ensuite avec du réseau
+const SUIT=/^\/(especes|act|sons|vendor)\/|^\/(autour|gares)\.json$/;
+const reprise=async()=>{const n=await caches.open(V);
+  for(const k of (await caches.keys()).filter(x=>x.startsWith('plongee-v')&&x!==V)){const o=await caches.open(k);
+    for(const q of await o.keys()){if(!SUIT.test(new URL(q.url).pathname)||await n.match(q))continue;const r=await o.match(q);if(r)await n.put(q,r)}}};
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>reprise().catch(()=>{})).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(menage().then(()=>self.clients.claim()));e.waitUntil(refaits().catch(()=>{}))});
 
 // Réseau d'abord : la carte est toujours à jour en ligne. Le cache sert hors ligne, ou après 4 s si le réseau est trop faible.
